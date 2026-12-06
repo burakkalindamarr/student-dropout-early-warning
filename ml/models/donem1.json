@@ -1,0 +1,51 @@
+{
+  "stage": "donem1",
+  "model_version": "1.0.0",
+  "features": [
+    "Marital status",
+    "Application mode",
+    "Application order",
+    "Course",
+    "Daytime/evening attendance",
+    "Previous qualification",
+    "Previous qualification (grade)",
+    "Mother's qualification",
+    "Father's qualification",
+    "Mother's occupation",
+    "Father's occupation",
+    "Admission grade",
+    "Displaced",
+    "Scholarship holder",
+    "Age at enrollment",
+    "Curricular units 1st sem (credited)",
+    "Curricular units 1st sem (enrolled)",
+    "Curricular units 1st sem (evaluations)",
+    "Curricular units 1st sem (approved)",
+    "Curricular units 1st sem (grade)",
+    "Curricular units 1st sem (without evaluations)"
+  ],
+  "categorical_features": [
+    "Marital status",
+    "Application mode",
+    "Course",
+    "Previous qualification",
+    "Mother's qualification",
+    "Father's qualification",
+    "Mother's occupation",
+    "Father's occupation"
+  ],
+  "thresholds": {
+    "yuksek": 0.5,
+    "izlenecek": 0.3
+  },
+  "n_train": 3630,
+  "dropout_rate": 0.3915,
+  "target_definition": "1 = Dropout, 0 = Graduate (Enrolled çıkarıldı)",
+  "data_sha256": "3ef126de5cefff26eb11fbb4237f1a1401cb64b488e2f1d598c23cedeb4c45ae",
+  "trained_at_utc": "2026-12-06T07:50:15+00:00",
+  "libraries": {
+    "python": "3.12.8",
+    "scikit-learn": "1.9.1",
+    "catboost": "1.2.10"
+  }
+}

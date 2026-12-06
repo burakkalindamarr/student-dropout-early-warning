@@ -1,0 +1,11 @@
+name: basari-riski
+channels:
+  - defaults
+dependencies:
+  - python=3.12
+  - pandas
+  - numpy
+  - shap
+  - scikit-learn
+  - jupyterlab
+  - matplotlib

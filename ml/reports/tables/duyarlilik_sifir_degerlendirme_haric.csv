@@ -1,0 +1,4 @@
+kume,model,roc_auc,pr_auc,brier
+final,dummy,0.500 ± 0.000,0.355 ± 0.000,0.229 ± 0.000
+final,logreg,0.916 ± 0.015,0.897 ± 0.016,0.097 ± 0.009
+final,catboost,0.917 ± 0.012,0.899 ± 0.013,0.096 ± 0.008
