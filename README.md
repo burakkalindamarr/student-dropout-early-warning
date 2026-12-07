@@ -11,16 +11,17 @@ Bu depo, **TÜBİTAK 2209-A** başvurusu için hazırlanan erken uyarı projesin
 ## Depo yapısı
 
 ```
-├── ml/     # Makine öğrenmesi: veri hazırlama, modeller, değerlendirme, tahmin katmanı
-└── web/    # Web arayüzü (geliştirme aşamasında)
+└── ml/     # Veri hazırlama, model eğitimi, değerlendirme ve tahmin
 ```
 
 | Klasör | İçerik | Sorumlu |
 |---|---|---|
 | [`ml/`](ml/README.md) | Veri analizi, ön işleme, model eğitimi/değerlendirmesi/optimizasyonu, açıklanabilirlik (SHAP), alt grup analizi, `predict` fonksiyonları | Burak Kalındamar |
-| `web/` | Arayüz: riskli öğrenci listesi, öğrenci ayrıntısı, nedenlerin gösterimi; modelin arayüze entegrasyonu | Kaan Tokataş |
+**Web arayüzü:** Kaan Tokataş
 
-Danışman: Araş. Gör. Simge Coşkun
+**Danışman:** Araş. Gör. Simge Coşkun
+
+Web uygulaması Vercel’de yayınlanır. Bu depo ML kodunu, eğitilmiş modelleri ve değerlendirme raporlarını içerir.
 
 ## Sonuçların özeti
 
@@ -31,26 +32,33 @@ Danışman: Araş. Gör. Simge Coşkun
 
 Veri: UCI *Predict Students' Dropout and Academic Success* (3630 öğrenci, Dropout/Graduate). Yöntem, tüm sonuçlar, alt grup bulguları ve sınırlılıklar model kartında yer alır. Özellikle burslu ve genç öğrencilerde modelin yakalama oranı düşüktür; bu, arayüzde ve kullanımda dikkate alınmalıdır.
 
-## Web arayüzü için: modeli kullanma
+## Sunumda demo
 
-Arayüz, `ml/` içindeki iki fonksiyonu çağırır. Tam açıklama, girdi/çıktı biçimi ve güvenlik notları [`ml/README.md`](ml/README.md) dosyasındadır.
+1. **Genel Bakış** ekranında dönem başı ve 1. dönem sonu modellerinin ne zaman kullanıldığını gösterin.
+2. **Tek Öğrenci Tahmini** ekranındaki hazır sentetik profille risk tahmini oluşturun. Sonuçtaki SHAP katkılarından bir örnek gösterin.
+3. **Model Performansı** ekranında iki aşamanın ROC-AUC sonuçlarını karşılaştırın. Veri setinin tek bir Portekiz kurumundan geldiğini ve SHAP katkılarının nedensellik göstermediğini belirtin.
+
+## Yerelde örnek tahmin
+
+Bağımlılıkları `pip install -r ml/requirements.txt` ile kurduktan sonra depo kökünden, Python 3.12 ortamında aşağıdaki örneği çalıştırın. Girdi ve çıktı ayrıntıları [`ml/README.md`](ml/README.md) dosyasındadır.
 
 ```python
+import json
 import sys
-sys.path.append("ml")                      # ml/ klasörünü Python yoluna ekler
+from pathlib import Path
+
+sys.path.insert(0, "ml")
 from src.predict import predict_student
 
-sonuc = predict_student(ogrenci_sozlugu, stage="donem1")
+ogrenci = json.loads(Path("ml/examples/ornek_ogrenci.json").read_text(encoding="utf-8"))
+sonuc = predict_student(ogrenci, stage="donem1")
 print(sonuc["risk_probability"], sonuc["tier_label"])
 ```
 
 Başlangıç için gerekenler:
 
-1. `ml/README.md` içindeki ortam kurulumu (`pip install -r ml/requirements.txt`).
-2. Eğitilmiş modeller depoda hazırdır (`ml/models/`), yeniden eğitmek gerekmez. Modellerin eğitildiği kütüphane sürümleri `ml/requirements.txt` ile aynı olmalıdır.
-3. Girdi alanları `ml/models/donem1.json` ve `ml/models/kayit.json` dosyalarındaki `features` listesindedir. `Course`, `Application mode` gibi alanlar sayısal **kodlardır**; açılır listelerde [`ml/docs/kategori_sozlugu.json`](ml/docs/kategori_sozlugu.json) dosyasındaki Türkçe etiketleri gösterin ve modele sayısal kodları gönderin. Kullanım ayrıntıları için [`ml/README.md`](ml/README.md).
-
-> **Paket adı çakışması:** ML paketi `src` adını kullanır. Web tarafında da `src` adlı bir Python paketi varsa çakışma olur; böyle bir durumda ML paketinin adı değiştirilir. Sorunu fark eden kişi diğerine haber versin.
+1. Eğitilmiş modeller depoda hazırdır (`ml/models/`), yeniden eğitmek gerekmez. Modellerin eğitildiği kütüphane sürümleri `ml/requirements.txt` ile aynı olmalıdır.
+2. Girdi alanları `ml/models/donem1.json` ve `ml/models/kayit.json` dosyalarındaki `features` listesindedir. `Course`, `Application mode` gibi alanlar sayısal **kodlardır**; açılır listelerde [`ml/docs/kategori_sozlugu.json`](ml/docs/kategori_sozlugu.json) dosyasındaki Türkçe etiketleri gösterin ve modele sayısal kodları gönderin. Kullanım ayrıntıları için [`ml/README.md`](ml/README.md).
 
 ## Veri
 
