@@ -1,0 +1,867 @@
+{
+  "schema_version": "1.0.0",
+  "language": "tr",
+  "source": {
+    "dataset": "Realinho, V., Vieira Martins, M., Machado, J., & Baptista, L. (2021). Predict Students’ Dropout and Academic Success. UCI Machine Learning Repository.",
+    "doi": "https://doi.org/10.24432/C5MC89",
+    "url": "https://archive.ics.uci.edu/dataset/697/predict+students+dropout+and+academic+success",
+    "license": "CC BY 4.0",
+    "adaptation": "Türkçe etiketler; model eğitiminde görülen kodlarla sınırlandırılmıştır."
+  },
+  "notes": [
+    "Bu sözlük kayit ve donem1 modellerinde ortak olan 11 kodlanmış alanı kapsar. Sayısal ölçümler ve tercih sırası bu sözlüğe dahil değildir.",
+    "Portekiz eğitim sistemine özgü kategoriler yaklaşık Türkçe çevirilerdir; Türkiye’deki diplomalara veya başvuru yollarına denklik ifade etmez.",
+    "Meslek kodu 99, veri setinde yer alan ayrı bir kategoridir; JSON null değeri değildir.",
+    "Displaced alanının ayrıntılı operasyonel tanımı kaynakta verilmemiştir; Evet/Hayır dışında ek anlam yüklenmemelidir.",
+    "Arayüz etiketleri gösterir; tahmin fonksiyonuna sayısal value ve özgün İngilizce alan adı gönderilir."
+  ],
+  "fields": {
+    "Marital status": {
+      "label": "Medeni durum",
+      "options": [
+        {
+          "value": 1,
+          "label": "Bekâr"
+        },
+        {
+          "value": 2,
+          "label": "Evli"
+        },
+        {
+          "value": 3,
+          "label": "Eşi vefat etmiş"
+        },
+        {
+          "value": 4,
+          "label": "Boşanmış"
+        },
+        {
+          "value": 5,
+          "label": "Fiilî birliktelik (evli olmadan birlikte yaşama)"
+        },
+        {
+          "value": 6,
+          "label": "Yasal olarak ayrı yaşayan"
+        }
+      ]
+    },
+    "Application mode": {
+      "label": "Başvuru yolu",
+      "options": [
+        {
+          "value": 1,
+          "label": "1. aşama - genel kontenjan"
+        },
+        {
+          "value": 2,
+          "label": "612/93 sayılı düzenleme"
+        },
+        {
+          "value": 5,
+          "label": "1. aşama - özel kontenjan (Azor Adaları)"
+        },
+        {
+          "value": 7,
+          "label": "Başka yükseköğretim programı mezunları"
+        },
+        {
+          "value": 10,
+          "label": "854-B/99 sayılı düzenleme"
+        },
+        {
+          "value": 15,
+          "label": "Uluslararası öğrenci (lisans)"
+        },
+        {
+          "value": 16,
+          "label": "1. aşama - özel kontenjan (Madeira Adası)"
+        },
+        {
+          "value": 17,
+          "label": "2. aşama - genel kontenjan"
+        },
+        {
+          "value": 18,
+          "label": "3. aşama - genel kontenjan"
+        },
+        {
+          "value": 26,
+          "label": "533-A/99 sayılı düzenleme, b2 (farklı eğitim planı)"
+        },
+        {
+          "value": 27,
+          "label": "533-A/99 sayılı düzenleme, b3 (başka kurum)"
+        },
+        {
+          "value": 39,
+          "label": "23 yaş üzeri başvuru"
+        },
+        {
+          "value": 42,
+          "label": "Yatay geçiş"
+        },
+        {
+          "value": 43,
+          "label": "Program değişikliği"
+        },
+        {
+          "value": 44,
+          "label": "Teknolojik uzmanlaşma diploması sahipleri"
+        },
+        {
+          "value": 51,
+          "label": "Kurum/program değişikliği"
+        },
+        {
+          "value": 53,
+          "label": "Kısa dönem yükseköğretim diploması sahipleri"
+        },
+        {
+          "value": 57,
+          "label": "Kurum/program değişikliği (uluslararası)"
+        }
+      ]
+    },
+    "Course": {
+      "label": "Bölüm",
+      "options": [
+        {
+          "value": 33,
+          "label": "Biyoyakıt Üretim Teknolojileri"
+        },
+        {
+          "value": 171,
+          "label": "Animasyon ve Multimedya Tasarımı"
+        },
+        {
+          "value": 8014,
+          "label": "Sosyal Hizmet (akşam eğitimi)"
+        },
+        {
+          "value": 9003,
+          "label": "Tarım Bilimleri"
+        },
+        {
+          "value": 9070,
+          "label": "İletişim Tasarımı"
+        },
+        {
+          "value": 9085,
+          "label": "Veteriner Hemşireliği"
+        },
+        {
+          "value": 9119,
+          "label": "Bilişim Mühendisliği"
+        },
+        {
+          "value": 9130,
+          "label": "At Yetiştiriciliği"
+        },
+        {
+          "value": 9147,
+          "label": "İşletme Yönetimi"
+        },
+        {
+          "value": 9238,
+          "label": "Sosyal Hizmet"
+        },
+        {
+          "value": 9254,
+          "label": "Turizm"
+        },
+        {
+          "value": 9500,
+          "label": "Hemşirelik"
+        },
+        {
+          "value": 9556,
+          "label": "Ağız Hijyeni"
+        },
+        {
+          "value": 9670,
+          "label": "Reklamcılık ve Pazarlama Yönetimi"
+        },
+        {
+          "value": 9773,
+          "label": "Gazetecilik ve İletişim"
+        },
+        {
+          "value": 9853,
+          "label": "Temel Eğitim"
+        },
+        {
+          "value": 9991,
+          "label": "İşletme Yönetimi (akşam eğitimi)"
+        }
+      ]
+    },
+    "Daytime/evening attendance": {
+      "label": "Gündüz/akşam eğitimi",
+      "options": [
+        {
+          "value": 0,
+          "label": "Akşam eğitimi"
+        },
+        {
+          "value": 1,
+          "label": "Gündüz eğitimi"
+        }
+      ]
+    },
+    "Previous qualification": {
+      "label": "Önceki öğrenim türü",
+      "options": [
+        {
+          "value": 1,
+          "label": "Ortaöğretim"
+        },
+        {
+          "value": 2,
+          "label": "Yükseköğretim - bakalorya (Bacharelato)"
+        },
+        {
+          "value": 3,
+          "label": "Yükseköğretim - lisans derecesi"
+        },
+        {
+          "value": 4,
+          "label": "Yükseköğretim - yüksek lisans"
+        },
+        {
+          "value": 5,
+          "label": "Yükseköğretim - doktora"
+        },
+        {
+          "value": 6,
+          "label": "Yükseköğretime devam etmiş"
+        },
+        {
+          "value": 9,
+          "label": "12. sınıfı tamamlamamış"
+        },
+        {
+          "value": 10,
+          "label": "11. sınıfı tamamlamamış"
+        },
+        {
+          "value": 12,
+          "label": "Diğer - 11. sınıf"
+        },
+        {
+          "value": 14,
+          "label": "10. sınıf"
+        },
+        {
+          "value": 15,
+          "label": "10. sınıfı tamamlamamış"
+        },
+        {
+          "value": 19,
+          "label": "Temel eğitim 3. kademe (9–11. sınıf veya dengi)"
+        },
+        {
+          "value": 38,
+          "label": "Temel eğitim 2. kademe (6–8. sınıf veya dengi)"
+        },
+        {
+          "value": 39,
+          "label": "Teknolojik uzmanlaşma eğitimi"
+        },
+        {
+          "value": 40,
+          "label": "Yükseköğretim - lisans (1. döngü)"
+        },
+        {
+          "value": 42,
+          "label": "Mesleki yüksek teknik eğitim"
+        },
+        {
+          "value": 43,
+          "label": "Yükseköğretim - yüksek lisans (2. döngü)"
+        }
+      ]
+    },
+    "Mother's qualification": {
+      "label": "Annenin öğrenim durumu",
+      "options": [
+        {
+          "value": 1,
+          "label": "Ortaöğretim (12. sınıf veya dengi)"
+        },
+        {
+          "value": 2,
+          "label": "Yükseköğretim - bakalorya (Bacharelato)"
+        },
+        {
+          "value": 3,
+          "label": "Yükseköğretim - lisans derecesi"
+        },
+        {
+          "value": 4,
+          "label": "Yükseköğretim - yüksek lisans"
+        },
+        {
+          "value": 5,
+          "label": "Yükseköğretim - doktora"
+        },
+        {
+          "value": 6,
+          "label": "Yükseköğretime devam etmiş"
+        },
+        {
+          "value": 9,
+          "label": "12. sınıfı tamamlamamış"
+        },
+        {
+          "value": 10,
+          "label": "11. sınıfı tamamlamamış"
+        },
+        {
+          "value": 11,
+          "label": "7. sınıf (eski sistem)"
+        },
+        {
+          "value": 12,
+          "label": "Diğer - 11. sınıf"
+        },
+        {
+          "value": 14,
+          "label": "10. sınıf"
+        },
+        {
+          "value": 18,
+          "label": "Genel ticaret eğitimi"
+        },
+        {
+          "value": 19,
+          "label": "Temel eğitim 3. kademe (9–11. sınıf veya dengi)"
+        },
+        {
+          "value": 22,
+          "label": "Teknik-mesleki eğitim"
+        },
+        {
+          "value": 26,
+          "label": "7. sınıf"
+        },
+        {
+          "value": 27,
+          "label": "Genel lise eğitimi 2. kademe"
+        },
+        {
+          "value": 29,
+          "label": "9. sınıfı tamamlamamış"
+        },
+        {
+          "value": 30,
+          "label": "8. sınıf"
+        },
+        {
+          "value": 34,
+          "label": "Bilinmiyor"
+        },
+        {
+          "value": 35,
+          "label": "Okuma yazma bilmiyor"
+        },
+        {
+          "value": 36,
+          "label": "4. sınıfı tamamlamadan okuma öğrenmiş"
+        },
+        {
+          "value": 37,
+          "label": "Temel eğitim 1. kademe (4–5. sınıf veya dengi)"
+        },
+        {
+          "value": 38,
+          "label": "Temel eğitim 2. kademe (6–8. sınıf veya dengi)"
+        },
+        {
+          "value": 39,
+          "label": "Teknolojik uzmanlaşma eğitimi"
+        },
+        {
+          "value": 40,
+          "label": "Yükseköğretim - lisans (1. döngü)"
+        },
+        {
+          "value": 41,
+          "label": "Uzmanlaşmış yükseköğretim programı"
+        },
+        {
+          "value": 42,
+          "label": "Mesleki yüksek teknik eğitim"
+        },
+        {
+          "value": 43,
+          "label": "Yükseköğretim - yüksek lisans (2. döngü)"
+        },
+        {
+          "value": 44,
+          "label": "Yükseköğretim - doktora (3. döngü)"
+        }
+      ]
+    },
+    "Father's qualification": {
+      "label": "Babanın öğrenim durumu",
+      "options": [
+        {
+          "value": 1,
+          "label": "Ortaöğretim (12. sınıf veya dengi)"
+        },
+        {
+          "value": 2,
+          "label": "Yükseköğretim - bakalorya (Bacharelato)"
+        },
+        {
+          "value": 3,
+          "label": "Yükseköğretim - lisans derecesi"
+        },
+        {
+          "value": 4,
+          "label": "Yükseköğretim - yüksek lisans"
+        },
+        {
+          "value": 5,
+          "label": "Yükseköğretim - doktora"
+        },
+        {
+          "value": 6,
+          "label": "Yükseköğretime devam etmiş"
+        },
+        {
+          "value": 9,
+          "label": "12. sınıfı tamamlamamış"
+        },
+        {
+          "value": 10,
+          "label": "11. sınıfı tamamlamamış"
+        },
+        {
+          "value": 11,
+          "label": "7. sınıf (eski sistem)"
+        },
+        {
+          "value": 12,
+          "label": "Diğer - 11. sınıf"
+        },
+        {
+          "value": 13,
+          "label": "Tamamlayıcı lise eğitimi, 2. yıl"
+        },
+        {
+          "value": 14,
+          "label": "10. sınıf"
+        },
+        {
+          "value": 18,
+          "label": "Genel ticaret eğitimi"
+        },
+        {
+          "value": 19,
+          "label": "Temel eğitim 3. kademe (9–11. sınıf veya dengi)"
+        },
+        {
+          "value": 20,
+          "label": "Tamamlayıcı lise eğitimi"
+        },
+        {
+          "value": 22,
+          "label": "Teknik-mesleki eğitim"
+        },
+        {
+          "value": 25,
+          "label": "Tamamlayıcı lise eğitimini tamamlamamış"
+        },
+        {
+          "value": 26,
+          "label": "7. sınıf"
+        },
+        {
+          "value": 27,
+          "label": "Genel lise eğitimi 2. kademe"
+        },
+        {
+          "value": 29,
+          "label": "9. sınıfı tamamlamamış"
+        },
+        {
+          "value": 30,
+          "label": "8. sınıf"
+        },
+        {
+          "value": 31,
+          "label": "Genel yönetim ve ticaret eğitimi"
+        },
+        {
+          "value": 33,
+          "label": "Tamamlayıcı muhasebe ve yönetim eğitimi"
+        },
+        {
+          "value": 34,
+          "label": "Bilinmiyor"
+        },
+        {
+          "value": 35,
+          "label": "Okuma yazma bilmiyor"
+        },
+        {
+          "value": 36,
+          "label": "4. sınıfı tamamlamadan okuma öğrenmiş"
+        },
+        {
+          "value": 37,
+          "label": "Temel eğitim 1. kademe (4–5. sınıf veya dengi)"
+        },
+        {
+          "value": 38,
+          "label": "Temel eğitim 2. kademe (6–8. sınıf veya dengi)"
+        },
+        {
+          "value": 39,
+          "label": "Teknolojik uzmanlaşma eğitimi"
+        },
+        {
+          "value": 40,
+          "label": "Yükseköğretim - lisans (1. döngü)"
+        },
+        {
+          "value": 41,
+          "label": "Uzmanlaşmış yükseköğretim programı"
+        },
+        {
+          "value": 42,
+          "label": "Mesleki yüksek teknik eğitim"
+        },
+        {
+          "value": 43,
+          "label": "Yükseköğretim - yüksek lisans (2. döngü)"
+        },
+        {
+          "value": 44,
+          "label": "Yükseköğretim - doktora (3. döngü)"
+        }
+      ]
+    },
+    "Mother's occupation": {
+      "label": "Annenin mesleği",
+      "options": [
+        {
+          "value": 0,
+          "label": "Öğrenci"
+        },
+        {
+          "value": 1,
+          "label": "Yasama ve yürütme organı temsilcileri, üst düzey yöneticiler"
+        },
+        {
+          "value": 2,
+          "label": "Bilimsel ve entelektüel alan uzmanları"
+        },
+        {
+          "value": 3,
+          "label": "Orta düzey teknisyenler ve meslek mensupları"
+        },
+        {
+          "value": 4,
+          "label": "İdari personel"
+        },
+        {
+          "value": 5,
+          "label": "Kişisel hizmet, güvenlik ve satış çalışanları"
+        },
+        {
+          "value": 6,
+          "label": "Tarım, balıkçılık ve ormancılıkta nitelikli çalışanlar"
+        },
+        {
+          "value": 7,
+          "label": "Sanayi, inşaat ve zanaatlarda nitelikli çalışanlar"
+        },
+        {
+          "value": 8,
+          "label": "Tesis ve makine operatörleri, montaj işçileri"
+        },
+        {
+          "value": 9,
+          "label": "Nitelik gerektirmeyen işlerde çalışanlar"
+        },
+        {
+          "value": 10,
+          "label": "Silahlı kuvvetler mensupları"
+        },
+        {
+          "value": 90,
+          "label": "Diğer durum"
+        },
+        {
+          "value": 99,
+          "label": "Bilgi girilmemiş (kaynakta boş kategori)"
+        },
+        {
+          "value": 123,
+          "label": "Öğretmenler"
+        },
+        {
+          "value": 125,
+          "label": "Bilgi ve iletişim teknolojileri uzmanları"
+        },
+        {
+          "value": 132,
+          "label": "Orta düzey sağlık teknisyenleri ve meslek mensupları"
+        },
+        {
+          "value": 134,
+          "label": "Hukuk, sosyal hizmet, spor, kültür ve benzeri alanlarda orta düzey teknisyenler"
+        },
+        {
+          "value": 141,
+          "label": "Büro çalışanları, sekreterler ve veri işleme operatörleri"
+        },
+        {
+          "value": 143,
+          "label": "Veri, muhasebe, istatistik, finans ve kayıt işlemleri çalışanları"
+        },
+        {
+          "value": 144,
+          "label": "Diğer idari destek çalışanları"
+        },
+        {
+          "value": 151,
+          "label": "Kişisel hizmet çalışanları"
+        },
+        {
+          "value": 152,
+          "label": "Satış çalışanları"
+        },
+        {
+          "value": 153,
+          "label": "Kişisel bakım çalışanları"
+        },
+        {
+          "value": 171,
+          "label": "Elektrikçiler hariç nitelikli inşaat işçileri"
+        },
+        {
+          "value": 175,
+          "label": "Gıda, ahşap, giyim ve diğer sanayi/zanaat çalışanları"
+        },
+        {
+          "value": 191,
+          "label": "Temizlik işçileri"
+        },
+        {
+          "value": 192,
+          "label": "Tarım, hayvancılık, balıkçılık ve ormancılıkta nitelik gerektirmeyen işlerde çalışanlar"
+        },
+        {
+          "value": 193,
+          "label": "Madencilik, inşaat, imalat ve taşımacılıkta nitelik gerektirmeyen işlerde çalışanlar"
+        },
+        {
+          "value": 194,
+          "label": "Yemek hazırlama yardımcıları"
+        }
+      ]
+    },
+    "Father's occupation": {
+      "label": "Babanın mesleği",
+      "options": [
+        {
+          "value": 0,
+          "label": "Öğrenci"
+        },
+        {
+          "value": 1,
+          "label": "Yasama ve yürütme organı temsilcileri, üst düzey yöneticiler"
+        },
+        {
+          "value": 2,
+          "label": "Bilimsel ve entelektüel alan uzmanları"
+        },
+        {
+          "value": 3,
+          "label": "Orta düzey teknisyenler ve meslek mensupları"
+        },
+        {
+          "value": 4,
+          "label": "İdari personel"
+        },
+        {
+          "value": 5,
+          "label": "Kişisel hizmet, güvenlik ve satış çalışanları"
+        },
+        {
+          "value": 6,
+          "label": "Tarım, balıkçılık ve ormancılıkta nitelikli çalışanlar"
+        },
+        {
+          "value": 7,
+          "label": "Sanayi, inşaat ve zanaatlarda nitelikli çalışanlar"
+        },
+        {
+          "value": 8,
+          "label": "Tesis ve makine operatörleri, montaj işçileri"
+        },
+        {
+          "value": 9,
+          "label": "Nitelik gerektirmeyen işlerde çalışanlar"
+        },
+        {
+          "value": 10,
+          "label": "Silahlı kuvvetler mensupları"
+        },
+        {
+          "value": 90,
+          "label": "Diğer durum"
+        },
+        {
+          "value": 99,
+          "label": "Bilgi girilmemiş (kaynakta boş kategori)"
+        },
+        {
+          "value": 101,
+          "label": "Silahlı kuvvetler subayları"
+        },
+        {
+          "value": 102,
+          "label": "Silahlı kuvvetler astsubayları (sergeant grubu)"
+        },
+        {
+          "value": 103,
+          "label": "Diğer silahlı kuvvetler personeli"
+        },
+        {
+          "value": 112,
+          "label": "İdari ve ticari hizmet yöneticileri"
+        },
+        {
+          "value": 114,
+          "label": "Otel, yiyecek-içecek, ticaret ve diğer hizmet yöneticileri"
+        },
+        {
+          "value": 122,
+          "label": "Sağlık meslek mensupları"
+        },
+        {
+          "value": 123,
+          "label": "Öğretmenler"
+        },
+        {
+          "value": 124,
+          "label": "Finans, muhasebe, idari organizasyon ve halkla/ticari ilişkiler uzmanları"
+        },
+        {
+          "value": 131,
+          "label": "Orta düzey bilim ve mühendislik teknisyenleri"
+        },
+        {
+          "value": 135,
+          "label": "Bilgi ve iletişim teknolojileri teknisyenleri"
+        },
+        {
+          "value": 141,
+          "label": "Büro çalışanları, sekreterler ve veri işleme operatörleri"
+        },
+        {
+          "value": 143,
+          "label": "Veri, muhasebe, istatistik, finans ve kayıt işlemleri çalışanları"
+        },
+        {
+          "value": 144,
+          "label": "Diğer idari destek çalışanları"
+        },
+        {
+          "value": 151,
+          "label": "Kişisel hizmet çalışanları"
+        },
+        {
+          "value": 152,
+          "label": "Satış çalışanları"
+        },
+        {
+          "value": 153,
+          "label": "Kişisel bakım çalışanları"
+        },
+        {
+          "value": 154,
+          "label": "Koruma ve güvenlik hizmetleri personeli"
+        },
+        {
+          "value": 163,
+          "label": "Geçimlik tarım, hayvancılık, balıkçılık, avcılık ve toplayıcılık yapanlar"
+        },
+        {
+          "value": 171,
+          "label": "Elektrikçiler hariç nitelikli inşaat işçileri"
+        },
+        {
+          "value": 172,
+          "label": "Metalürji ve metal işleme alanlarında nitelikli çalışanlar"
+        },
+        {
+          "value": 174,
+          "label": "Elektrik ve elektronik alanlarında nitelikli çalışanlar"
+        },
+        {
+          "value": 175,
+          "label": "Gıda, ahşap, giyim ve diğer sanayi/zanaat çalışanları"
+        },
+        {
+          "value": 181,
+          "label": "Sabit tesis ve makine operatörleri"
+        },
+        {
+          "value": 182,
+          "label": "Montaj işçileri"
+        },
+        {
+          "value": 183,
+          "label": "Araç sürücüleri ve hareketli ekipman operatörleri"
+        },
+        {
+          "value": 192,
+          "label": "Tarım, hayvancılık, balıkçılık ve ormancılıkta nitelik gerektirmeyen işlerde çalışanlar"
+        },
+        {
+          "value": 193,
+          "label": "Madencilik, inşaat, imalat ve taşımacılıkta nitelik gerektirmeyen işlerde çalışanlar"
+        },
+        {
+          "value": 194,
+          "label": "Yemek hazırlama yardımcıları"
+        },
+        {
+          "value": 195,
+          "label": "Gıda dışı seyyar satıcılar ve sokakta hizmet sunanlar"
+        }
+      ]
+    },
+    "Displaced": {
+      "label": "Yer değiştirmiş öğrenci",
+      "options": [
+        {
+          "value": 0,
+          "label": "Hayır"
+        },
+        {
+          "value": 1,
+          "label": "Evet"
+        }
+      ]
+    },
+    "Scholarship holder": {
+      "label": "Burs durumu",
+      "options": [
+        {
+          "value": 0,
+          "label": "Burs yok"
+        },
+        {
+          "value": 1,
+          "label": "Burs var"
+        }
+      ]
+    }
+  }
+}
