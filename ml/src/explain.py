@@ -5,6 +5,7 @@ from catboost import Pool
 
 from src.data import CATEGORICAL, get_xy
 from src.models import build_model
+from src.predict import shap_direction
 
 
 def fit_final(df, feature_set, model_name="catboost"):
@@ -39,5 +40,6 @@ def explain_student(vals, X, i, top_k=5):
     """Tek öğrenci için riski en çok artıran/azaltan değişkenler (web arayüzü bu tabloyu kullanır)."""
     t = pd.DataFrame({"degisken": vals.columns, "deger": X.iloc[i].values, "shap": vals.iloc[i].values})
     t = t.reindex(t["shap"].abs().sort_values(ascending=False).index).head(top_k)
-    t["yon"] = t["shap"].apply(lambda s: "riski artırıyor" if s > 0 else "riski azaltıyor")
-    return t.round(3).reset_index(drop=True)
+    t = t.round(3)
+    t["yon"] = t["shap"].map(shap_direction)
+    return t.reset_index(drop=True)

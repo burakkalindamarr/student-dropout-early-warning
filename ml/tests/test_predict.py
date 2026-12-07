@@ -1,4 +1,4 @@
-"""Tahmin katmanı testleri (önce `python -m src.train` ile modeller eğitilmiş olmalı).
+"""Depodaki eğitilmiş modellerle tahmin katmanı testleri.
 
 Bu testler ham veri dosyası GEREKTİRMEZ: examples/ klasöründeki örnek öğrencileri kullanır.
 """
@@ -8,6 +8,7 @@ import pandas as pd
 import pytest
 
 from src import config
+from src.data import FEATURE_SETS
 from src.predict import ROOT, load_model, predict_batch, predict_student, risk_ve_kademe
 
 pytestmark = pytest.mark.skipif(
@@ -36,6 +37,30 @@ def test_cikti_sozlesmesi(ornekler, stage):
 
 def test_ornek_json_calisir(tek):
     assert predict_student(tek, "donem1")["tier"] in config.TIER_LABELS
+
+
+@pytest.mark.parametrize("stage", ["kayit", "donem1"])
+def test_model_ust_bilgisi(stage):
+    model, meta = load_model(stage)
+    assert meta["stage"] == stage
+    assert list(model.feature_names_in_) == meta["features"] == FEATURE_SETS[config.STAGES[stage]]
+    assert list(model.named_steps["clf"].cat_features) == meta["categorical_features"]
+    assert list(model.classes_) == [0, 1]
+    assert meta["thresholds"] == config.THRESHOLDS
+
+
+def test_sifir_shap_katkisi_notr_etiketlenir(monkeypatch, tek):
+    def shap_fixture(model, X):
+        values = pd.DataFrame(0.0, columns=X.columns, index=X.index)
+        values.iloc[0, :3] = [0.2, -0.1, -0.0001]
+        return values
+
+    monkeypatch.setattr("src.predict._shap", shap_fixture)
+    factors = predict_student(tek, top_k=4)["top_factors"]
+    assert [factor["direction"] for factor in factors] == [
+        "riski artırıyor", "riski azaltıyor", "nötr katkı", "nötr katkı",
+    ]
+    assert [factor["shap"] for factor in factors] == [0.2, -0.1, 0.0, 0.0]
 
 
 def test_kademe_goruntulenen_olasilikla_tutarli(ornekler):

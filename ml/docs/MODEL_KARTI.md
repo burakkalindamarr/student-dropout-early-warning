@@ -1,32 +1,25 @@
 # Model Kartı — Okul Bırakma Riski Erken Tahmin Modeli (v1.0.0)
 
-Bu belge, modelin ne yaptığını, nasıl değerlendirildiğini ve **nerede güvenilmemesi gerektiğini** açıklar. Tüm sayılar `python -m src.report` çıktısındandır (`reports/tables/`).
+Bu model kartı, üniversite bitirme projesindeki iki CatBoost modelinin yöntemini, sonuçlarını ve sınırlılıklarını açıklar. Değerlendirme çıktıları [rapor dizininde](../reports/) yer alır.
 
 ## 1. Model özeti
 
 | | |
 |---|---|
-| Tür | CatBoost sınıflandırıcı (500 iterasyon, öğrenme oranı 0,05, derinlik 6; hiperparametre ayarı performansı değiştirmediği için sabit) |
+| Tür | CatBoost sınıflandırıcı (500 iterasyon, öğrenme oranı 0,05, derinlik 6) |
 | Çıktı | Okulu bırakma olasılığı (0–1) ve risk kademesi |
 | Aşamalar | `kayit` (dönem başı, 15 değişken) ve `donem1` (1. dönem sonu, 21 değişken) |
-| Karşılaştırma modeli | Lojistik regresyon; taban çizgisi: sınıf oranını tahmin eden basit model |
+| Nihai karşılaştırma | CatBoost, lojistik regresyon ve sınıf oranını tahmin eden `DummyClassifier(strategy="prior")` taban çizgisi |
 | Açıklama | SHAP (CatBoost yerleşik TreeSHAP), log-odds ölçeğinde |
-| Eğitim | Nihai modeller tüm veriyle (n = 3630) eğitilir; performans kanıtı çapraz doğrulama sonuçlarıdır, eğitim skoru değil |
+| Eğitim | Nihai modeller tüm veriyle (n = 3630) eğitilir; performans çapraz doğrulamada değerlendirilir |
 
 ## 2. Kullanım amacı
 
-**Amaç:** Akademik danışmanların destek sunabileceği öğrencileri erken belirlemelerine yardım eden bir **karar destek** aracı.
-
-**Kapsam dışı kullanımlar:**
-
-- Öğrenciye ilişkin otomatik karar (kayıt silme, burs kesme, kabul reddi vb.).
-- Öğrencileri etiketleyerek ayırmak ya da damgalamak.
-- Bu modelin eğitildiği kurumdan (Portekiz'de bir yükseköğretim kurumu) farklı bir kurumda yerel doğrulama yapılmadan kullanılması.
-- Bireysel nedensellik iddiası (ör. "bursu olduğu için bırakmayacak").
+Çalışma, kayıt ve birinci dönem bilgileriyle okul bırakma riskinin geriye dönük olarak ne ölçüde ayırt edilebildiğini inceler. Tahmin ve TreeSHAP çıktıları akademik sunum ve demonstrasyon içindir. Uygulama gerçek öğrenciler üzerinde ya da öğrenciye ilişkin karar süreçlerinde kullanılmayacaktır.
 
 ## 3. Veri
 
-- **Kaynak:** UCI, *Predict Students' Dropout and Academic Success* (Realinho ve ark., 2021; CC BY 4.0). Portekiz'de bir politeknik enstitüde kayıtlı lisans öğrencileri.
+- **Kaynak:** UCI, *Predict Students' Dropout and Academic Success* (Realinho ve ark., 2021; CC BY 4.0). Veri, Portekiz'deki tek bir yükseköğretim kurumuna kayıtlı lisans öğrencilerinden gelir.
 - **Etiket:** `Dropout = 1`, `Graduate = 0`. Etiket kurum kayıtlarından alınmıştır ve dersin normal süresinin sonundaki durumu ifade eder. Etiketin ayrıntılı operasyonel tanımı (ör. kurum değiştirenlerin kodlanması) bu çalışmada bağımsız olarak doğrulanmamıştır, kaynak makaleye bağlıdır.
 - **Örneklem:** 4424 öğrenciden `Enrolled` (sonucu henüz belli olmayan) öğrenciler çıkarıldıktan sonra 3630 öğrenci; Dropout oranı %39,1.
 - **Eksik veri:** Yok (veri setinin yayımlayıcıları ön işlemeyi tamamlamıştır).
@@ -37,28 +30,28 @@ Bu belge, modelin ne yaptığını, nasıl değerlendirildiğini ve **nerede gü
 |---|---|---|
 | `Target` | Hedef | — |
 | 2. dönem göstergeleri (6) | Çıkarıldı | Tahmin anında bilinmez |
-| Makroekonomik değişkenler (işsizlik, enflasyon, GDP) | Çıkarıldı | Öğrenciye değil döneme özgü; dönemi ezberleme riski |
-| `Debtor`, `Tuition fees up to date` | Çıkarıldı | Dönem içinde, muhtemelen bırakmanın sonucu olarak değişir (zamansal sızıntı) |
-| `Educational special needs`, `International`, `Nationality` | Çıkarıldı | %95'ten fazlası tek değer; model öğrenemez, alt grup değerlendirmesi yapılamaz |
-| `Gender` | Çıkarıldı | Hassas değişken; performansa katkısı gürültü düzeyinde (ROC-AUC 0,926 → 0,925). Cinsiyet **denetimde** kullanılır |
+| Makroekonomik değişkenler (işsizlik, enflasyon, GDP) | Çıkarıldı | Döneme özgü göstergeler, dönem örüntülerinin öğrenilmesi riski |
+| `Debtor`, `Tuition fees up to date` | Çıkarıldı | Dönem içinde değişebilir. Ölçüm zamanı nedeniyle zamansal sızıntı riski taşır |
+| `Educational special needs`, `International`, `Nationality` | Çıkarıldı | Her sütunda kayıtların %95'inden fazlası aynı değeri taşır. Nadir kategoriler için gözlem sayısı sınırlıdır |
+| `Gender` | Çıkarıldı | Hassas değişken. Ön değişken çıkarma denemesinde ROC-AUC farkı küçüktü. Cinsiyet alt grup denetiminde kullanılır |
 | 15 kayıt değişkeni | Kullanıldı (`kayit`) | Bölüm, başvuru yolu, yaş, burs, giriş notu, ebeveyn öğrenim/meslek vb. |
 | 6 birinci dönem göstergesi | Kullanıldı (`donem1` = kayıt + 6) | Sayılan, kayıtlı, değerlendirilen, geçilen ders, not ortalaması, değerlendirmesiz ders |
 
-**Veriye bakıldıktan sonra verilen kararlar (şeffaflık notu):** Ana değişken kümesi (25 değişken) başvuruda önceden tanımlıydı. Nihai kümedeki dört çıkarım sonradan, değişken dağılımlarına (sabit sütunlar) ve bir ablasyon denemesine (cinsiyet) dayanarak yapılmıştır. Ebeveyn öğrenim ve meslek değişkenlerinin çıkarılması da denendi; birinci dönem modelinde performansa katkısı görülmedi, ancak yalnızca kayıt modelinde küçük bir katkı (ROC-AUC ≈ 0,794 → 0,804) görüldüğü ve kayıt öncesi bilgi az olduğu için **bilinçli olarak tutuldu**. Bu değişkenler değiştirilemez sosyoekonomik arka planın vekilidir (bkz. Sınırlılıklar).
+İlk deneydeki 19 kayıt ve 6 birinci dönem değişkeninden dört kayıt alanı veri incelendikten sonra çıkarıldı. Böylece nihai kümeler 15 ve 21 değişkene indi. Sonradan yapılan seçimler, elde edilen performans tahminlerinin iyimser olmasına yol açabilir. Ebeveyn öğrenim ve meslek bilgileri kayıt modelindeki ön inceleme sonrasında korundu. Bu alanlar sosyoekonomik arka planın dolaylı göstergeleridir.
 
 ## 4. Değerlendirme yöntemi
 
-- **Çapraz doğrulama:** 3 tekrarlı 5 katlı tabakalı CV; tüm modeller aynı katlarda değerlendirilir. Ön işleme her katın içinde `Pipeline` ile yapılır.
-- **Hiperparametre:** İç içe (nested) CV ile denendi (PR-AUC ile seçim). Ayar performansı anlamlı değiştirmedi ve seçilen ayarlar katlar arasında tutarsızdı; bu yüzden sabit ayarlar kullanıldı.
-- **Metrikler:** ROC-AUC, PR-AUC (taban çizgisi = Dropout oranı) ve Brier skoru. ± değerleri katlar arası standart sapmadır; katlar eğitim verisini paylaştığı için bağımsız değildir ve gerçek belirsizlik biraz daha geniştir.
-- **Güven aralıkları:** Out-of-fold tahminler üzerinde 1000 bootstrap. Yalnızca "hangi öğrencilerin örneklendiği" belirsizliğini yakalar.
-- **Önceki denemeler:** Proje başında aynı veri üzerinde tek bir %80/%20 bölmeyle ön deneyler yapıldı ve test kümesine birden fazla kez bakıldı. Bu nedenle ana kanıt olarak o bölme değil, yukarıdaki CV kullanılmıştır.
+- ROC-AUC, PR-AUC (AP) ve Brier skoru **3 tekrarlı 5 katlı tabakalı çapraz doğrulamadan** gelir. Tüm modeller aynı katlarda değerlendirilir. Ön işleme her katın içinde `Pipeline` ile yapılır. Tablolardaki ± değerleri katlar arası standart sapmadır.
+- PR-AUC, `average_precision` (Average Precision, AP) yöntemiyle hesaplanır. Sabit olasılık veren taban çizgisinin AP değeri Dropout oranına karşılık gelir. ROC-AUC ve AP temel metriklerdir.
+- Duyarlılık, kesinlik, yanlış alarm oranı, F1, accuracy ve karışıklık matrisi **5 katlı out-of-fold (OOF)** tahminlerden gelir. Her satır, kendisini eğitimde görmeyen modelin ham Dropout olasılığıyla değerlendirilir. Ana karar eşiği **0,5** olup eşitlik pozitif sınıfa dahildir.
+- Bootstrap güven aralıkları OOF tahminleri üzerinde 1000 öğrenci yeniden örneklemesiyle hesaplanır. Bu işlem, model eğitimi ve değişken seçiminin belirsizliğini bütünüyle kapsamaz.
+- Ön deneylerde tek bir %80/%20 bölme ve ayrı iç içe çapraz doğrulama denemeleri kullanıldı. Ön deney skorları nihai tablolara dahil edilmedi. Random Forest modeli kodda bulunur. Nihai karşılaştırma CatBoost, lojistik regresyon ve `DummyClassifier` ile sınırlıdır.
 
 ## 5. Sonuçlar
 
 ### 5.1 Model karşılaştırması (CV, ortalama ± std)
 
-| Aşama | Model | ROC-AUC | PR-AUC | Brier (düşük iyi) |
+| Aşama | Model | ROC-AUC | PR-AUC (AP) | Brier |
 |---|---|---|---|---|
 | `kayit` | Taban çizgisi | 0,500 ± 0,000 | 0,391 ± 0,001 | 0,238 ± 0,000 |
 | `kayit` | Lojistik regresyon | 0,798 ± 0,013 | 0,713 ± 0,024 | 0,177 ± 0,006 |
@@ -67,32 +60,32 @@ Bu belge, modelin ne yaptığını, nasıl değerlendirildiğini ve **nerede gü
 | `donem1` | Lojistik regresyon | 0,921 ± 0,009 | 0,911 ± 0,009 | 0,099 ± 0,005 |
 | `donem1` | **CatBoost** | **0,925 ± 0,011** | **0,916 ± 0,009** | **0,097 ± 0,006** |
 
-**Yorum:** Birinci dönem bilgisi eklenince ROC-AUC 0,80'den 0,92'ye çıkıyor; fark dalgalanmanın yaklaşık on katı. İki model birbirinden **istatistiksel olarak ayırt edilemiyor**; CatBoost, kategorik değişkenlerin SHAP açıklamalarının orijinal sütun düzeyinde kalması ve önceden belirlenen plana uygunluk nedeniyle seçildi, performans üstünlüğü nedeniyle değil.
+Birinci dönem göstergeleri eklendiğinde CatBoost'un ROC-AUC ortalaması 0,800'den 0,925'e yükseldi. CatBoost ve lojistik regresyonun gözlemlenen performansları iki aşamada da birbirine yakındır. CatBoost, kategorik değişkenleri doğrudan işleyebildiği ve yerleşik TreeSHAP katkılarını özgün değişkenler düzeyinde ürettiği için tercih edildi.
 
 ### 5.2 Bootstrap %95 güven aralıkları (nihai CatBoost, out-of-fold)
 
-| Aşama | ROC-AUC | PR-AUC |
+| Aşama | ROC-AUC | PR-AUC (AP) |
 |---|---|---|
 | `kayit` | 0,798 [0,784; 0,812] | 0,712 [0,686; 0,735] |
 | `donem1` | 0,923 [0,913; 0,932] | 0,915 [0,904; 0,926] |
 
 ### 5.3 Duyarlılık analizi: 1. dönemde hiç değerlendirmeye girmeyen öğrenciler çıkarılırsa (`donem1`, n = 3309, Dropout oranı %35,5)
 
-| Model | ROC-AUC | PR-AUC | Brier |
+| Model | ROC-AUC | PR-AUC (AP) | Brier |
 |---|---|---|---|
 | Taban çizgisi | 0,500 ± 0,000 | 0,355 ± 0,000 | 0,229 ± 0,000 |
 | Lojistik regresyon | 0,916 ± 0,015 | 0,897 ± 0,016 | 0,097 ± 0,009 |
 | CatBoost | 0,917 ± 0,012 | 0,899 ± 0,013 | 0,096 ± 0,008 |
 
-321 öğrenci çıkarılınca ROC-AUC 0,925 → 0,917. **Performans bu gruptan gelmiyor.** (İki örneklem aynı öğrencileri içermediği için kesin bir eşleşmiş karşılaştırma değildir.)
+321 öğrenci çıkarıldığında CatBoost'un ROC-AUC değeri 0,917 oldu. Alt örneklemde de yüksek ayırt etme performansı gözlendi. Bu analiz farklı örneklemler üzerindeki sonuçları karşılaştırır.
 
 ### 5.4 Kalibrasyon
 
-Nihai modellerin out-of-fold kalibrasyon eğrisi `reports/figures/kalibrasyon_final.png` dosyasındadır. `donem1` modelinde eğri köşegene çok yakındır (Brier 0,098). `kayit` modelinde (Brier 0,177) eğri genel olarak köşegene yakındır; en yüksek risk bölmesinde model riski hafif abartır (tahmin ≈ 0,88, gerçekleşen ≈ 0,82), 0,5 civarındaki bölmede hafif küçümser (tahmin ≈ 0,49, gerçekleşen ≈ 0,55). Bu sapmalar, bölme başına yaklaşık 360 öğrenciden gelen örnekleme belirsizliğinin sınırındadır. Alt gruplarda ortalama tahmin, gerçek orana yakındır (aşağıdaki tablolara bakın, `kayit` modelinde cinsiyet grupları istisnadır); ek kalibrasyon uygulanmadı.
+[Kalibrasyon grafiği](../reports/figures/kalibrasyon_final.png) OOF olasılıklarını on nicelik diliminde gözlenen Dropout oranlarıyla karşılaştırır. Bu tek 5 katlı OOF hesabında Brier skoru `kayit` için 0,177 ve `donem1` için 0,098'dir. Bölüm 5.1'deki 0,176 ve 0,097 değerleri ise tekrarlı çapraz doğrulama ortalamalarıdır. Ek kalibrasyon uygulanmadı.
 
 ### 5.5 Eşik tabloları
 
-Risk kademeleri varsayılan olarak olasılık ≥ 0,5 *Yüksek risk*, 0,3–0,5 *İzlenecek*. Eşikler bir **politika** kararıdır; aşağıdaki tablo seçimin sonuçlarını gösterir.
+Eşik tablolarında ham OOF olasılığı eşiğe eşit veya daha yüksekse tahmin pozitiftir. Demo kademeleri üç ondalığa yuvarlanmış olasılığı kullanır. Düşük risk için `p < 0,3`, izlenecek için `0,3 ≤ p < 0,5`, yüksek risk için `p ≥ 0,5` koşulu geçerlidir. Bu yuvarlama nedeniyle eşik sınırındaki bazı örneklerin demo kademesi ile ham OOF sınıflaması farklı olabilir.
 
 **`donem1`**
 
@@ -114,11 +107,20 @@ Risk kademeleri varsayılan olarak olasılık ≥ 0,5 *Yüksek risk*, 0,3–0,5 
 | 0,5 | 0,587 | 0,683 | 0,175 | 0,336 |
 | 0,6 | 0,461 | 0,727 | 0,111 | 0,248 |
 
-**Dikkat:** *Kesinlik* ve *işaretlenen öğrenci oranı* bu veri setinin Dropout oranına (%39,1) bağlıdır. Dropout oranı daha düşük bir kurumda aynı eşikte kesinlik belirgin düşer ve işaretlenen oran değişir. Duyarlılık ve yanlış alarm oranı bu kaymadan daha az etkilenir. Dönem başı (`kayit`) modelinde 0,3 eşiği öğrencilerin yarısından fazlasını işaretler; bu aşamada model bir **sıralama ve ilk bakış** aracı olarak, kesin sınıflandırıcı olarak değil, kullanılmalıdır.
+Kesinlik ve işaretlenen örnek oranı, veri setindeki %39,1 Dropout oranıyla ilişkilidir. Kayıt modelinde 0,3 eşiği, bu örneklemde öğrencilerin yarısından fazlasını işaretler.
+
+#### 0,5 eşiğinde F1, accuracy ve karışıklık matrisi
+
+OOF olasılıklarından doğrudan hesaplanan sonuçlar [CSV tablosunda](../reports/tables/siniflandirma_ve_karisiklik_matrisi.csv) yer alır. Pozitif sınıf Dropout, negatif sınıf Graduate'tir. TP ve TN doğru pozitif ve doğru negatif, FP ve FN yanlış pozitif ve yanlış negatif sayılarıdır.
+
+| Aşama | F1 | Accuracy | TP | TN | FP | FN |
+|---|---:|---:|---:|---:|---:|---:|
+| `kayit` | 0,631 | 0,732 | 834 | 1822 | 387 | 587 |
+| `donem1` | 0,816 | 0,866 | 1082 | 2060 | 149 | 339 |
 
 ### 5.6 Alt grup analizi (eşik = 0,5)
 
-Cinsiyet modele girdi **değildir**; denetimde kullanılır. Duyarlılık = gerçekten bırakanların yakalanma oranı, yanlış alarm = bırakmayanların işaretlenme oranı. `ort. tahmin` ile `Dropout oranı` ne kadar yakınsa o grupta kalibrasyon o kadar iyidir.
+Cinsiyet bilgisi yalnızca alt grup denetiminde kullanılır. Duyarlılık, grupta okulu bırakanların yakalanma oranıdır. Yanlış alarm oranı, mezun olup pozitif işaretlenenlerin oranıdır. Ortalama tahmin ile gözlenen Dropout oranının yakınlığı, grubun yalnızca ortalamasındaki uyumu gösterir. Kalibrasyonun tüm olasılık aralığında sağlandığı sonucunu desteklemez.
 
 **`donem1`**
 
@@ -144,19 +146,16 @@ Cinsiyet modele girdi **değildir**; denetimde kullanılır. Duyarlılık = ger�
 | Burs | Yok | 2661 | 0,484 | 0,483 | 0,636 | 0,273 | 0,751 |
 | Burs | Var | 969 | 0,138 | 0,144 | 0,119 | 0,014 | 0,730 |
 
-0,3 eşiği için tablolar `reports/tables/*_alt_gruplar.csv` dosyalarındadır.
+[Alt grup tabloları](../reports/tables/) 0,3 ve 0,5 eşiğinin sonuçlarını içerir.
 
-**Bulgular:**
-
-1. **Gruplar içinde olasılıklar büyük ölçüde kalibre.** İstisna: `kayit` modelinde cinsiyet grupları (kadınlar için ortalama tahmin 0,334 > gerçek 0,302; erkekler için 0,504 < gerçek 0,561). Cinsiyet modele girmediği için erkeklerin riski ortalama ~6 puan düşük tahmin ediliyor.
-2. **Tek eşikte yakalama oranları gruplar arasında eşit değil.** Dropout oranı düşük gruplarda (kadınlar, ≤ 20 yaş, burslular) model daha az alarm veriyor, dolayısıyla hem yanlış alarm hem duyarlılık düşük. Gruplar içinde kalibre bir modelde taban oranları farklıyken eşit duyarlılık ile eşit yanlış alarm oranı aynı anda sağlanamaz (bkz. Chouldechova, 2017; Kleinberg ve ark., 2016). Bu bir hata değil, bilinen bir denge; ancak **raporlanması gerekir**.
-3. **En ciddi sapma burslu öğrencilerde.** `donem1` modelinde duyarlılık 0,425 (burssuzlarda 0,796), ROC-AUC 0,816 (diğerlerinde 0,926). Model yalnızca bu gruba düşük risk atamıyor, grup içinde bırakanları ayırt etmekte de zayıf. 0,3 eşiğinde duyarlılık ~0,53. `kayit` modelinde burslu öğrencilerde duyarlılık 0,119, yani dönem başında bu grup için "Yüksek risk" kademesi pratikte neredeyse hiç tetiklenmiyor.
-4. **Genç öğrencilerde (≤ 20 yaş) duyarlılık düşük:** `donem1` 0,635, `kayit` 0,286.
-5. **Değerlendirilemeyen gruplar:** Uluslararası öğrenciler (n = 86) ve özel eğitim ihtiyacı olan öğrenciler (n = 40) örneklem küçüklüğü nedeniyle **hiçbir iddia yapılamayacak kadar küçüktür**. Bu grupların model tarafından nasıl ele alındığı bilinmemektedir.
+- Burslu öğrencilerde 0,5 eşiğindeki duyarlılık `kayit` için 0,119 ve `donem1` için 0,425'tir. Burssuz öğrencilerde değerler sırasıyla 0,636 ve 0,796'dır.
+- 20 yaş ve altındaki öğrencilerde duyarlılık `kayit` için 0,286 ve `donem1` için 0,635'tir.
+- Cinsiyetin modelden çıkarılması tek başına adaleti sağlamaz. Grupların duyarlılık ve yanlış alarm oranları farklıdır. Kayıt modelinde kadınlar için ortalama tahmin 0,334 ve gözlenen oran 0,302, erkekler için ise sırasıyla 0,504 ve 0,561'dir.
+- Uluslararası öğrenciler (n = 86) ile özel eğitim ihtiyacı olan öğrenciler (n = 40) için örneklem sınırlıdır. Bu gruplar için güvenilir performans sonucu raporlanmamıştır.
 
 ### 5.7 Açıklanabilirlik (SHAP)
 
-Nihai `donem1` modeli (21 değişken) için ortalama |SHAP| değerleri (log-odds), ilk 10 değişken (tam liste: `reports/tables/shap_final_ortalama.csv`, grafik: `reports/figures/shap_global_final.png`):
+Her iki model için global TreeSHAP grafiği ve ortalama mutlak katkı tablosu üretilir. Ölçek log-odds'tur. [Kayıt grafiği](../reports/figures/shap_global_final_kayit.png) ve [kayıt tablosu](../reports/tables/shap_final_kayit_ortalama.csv), 15 değişkeni özetler. Aşağıda 21 değişkenli modelin ilk 10 değişkeni yer alır. [Birinci dönem grafiği](../reports/figures/shap_global_final.png) · [Tam tablo](../reports/tables/shap_final_ortalama.csv)
 
 | # | Değişken | Ort. \|SHAP\| |
 |---|---|---|
@@ -171,56 +170,36 @@ Nihai `donem1` modeli (21 değişken) için ortalama |SHAP| değerleri (log-odds
 | 9 | Giriş notu | 0,112 |
 | 10 | Babanın öğrenim durumu | 0,096 |
 
-**Grup düzeyinde:** Bir öğrenci için grup içindeki SHAP katkıları önce toplanıp sonra mutlak ortalama alındığında, 6 birinci dönem göstergesinin etkisi (2,007) 15 kayıt değişkeninin etkisinin (0,912) yaklaşık 2,2 katıdır. Kayıt değişkenleri de ihmal edilebilir değildir; bu, yalnızca kayıt bilgisiyle elde edilen ROC-AUC ≈ 0,80 ile tutarlıdır. Ebeveyn bilgilerinden yalnızca babanın öğrenim durumu ilk 10'a girer (en alt sırada), yani ebeveyn değişkenlerinin birinci dönem modeline katkısı sınırlıdır. Değişken başına etki hesabı değil, grup toplamıdır; gruplar farklı büyüklüktedir (6 ve 15 değişken).
-
-SHAP değerlerini yorumlarken:
-
-- SHAP **modelin davranışını** açıklar, nedensellik göstermez. "Burslu olmak riski azaltıyor" ifadesi, modelin bu örüntüyü kullandığı anlamına gelir, bir müdahalenin sonucunu göstermez.
-- İlişkili değişkenler (geçilen, kayıtlı, değerlendirilen ders sayısı, not) katkıyı paylaşır ve ters işaretli katkılar birbirini kısmen götürebilir. Bu yüzden arayüzde **grup düzeyindeki toplam etki** (`group_effects`) tek tek katkılardan önce gösterilmelidir.
-- Nihai model tüm veriyle eğitildiği için SHAP değerleri eğitim verisi üzerindedir; performans kanıtı değil, açıklama içindir.
+İlişkili değişkenler katkıyı paylaşabilir ve ters işaretli değerler birbirini kısmen dengeleyebilir. Bu nedenle yerel bir açıklamada tekil katkılarla birlikte `group_effects` alanındaki toplam katkılar da incelenebilir. Sıfır katkı nötrdür. Global önem değerleri kaydedilmiş modellerin eğitim verisindeki davranışını özetler. SHAP katkıları nedensellik veya bir müdahalenin etkisi hakkında kanıt sağlamaz.
 
 ### 5.8 Duyarlılık analizi: burs değişkeni çıkarılırsa
 
 `Scholarship holder` değişkeninin kayıt anında mı yoksa dönem içinde mi belirlendiği belirsizdir (bkz. Sınırlılıklar). Değişken çıkarılıp aynı CV ile (CatBoost) yeniden değerlendirildi:
 
-| Aşama | Değişken kümesi | ROC-AUC | PR-AUC | Brier |
+| Aşama | Değişken kümesi | ROC-AUC | PR-AUC (AP) | Brier |
 |---|---|---|---|---|
 | `kayit` | Burs dahil (15) | 0,800 ± 0,016 | 0,719 ± 0,028 | 0,176 ± 0,008 |
 | `kayit` | Burs hariç (14) | 0,776 ± 0,016 | 0,695 ± 0,026 | 0,185 ± 0,007 |
 | `donem1` | Burs dahil (21) | 0,925 ± 0,011 | 0,916 ± 0,009 | 0,097 ± 0,006 |
 | `donem1` | Burs hariç (20) | 0,922 ± 0,010 | 0,912 ± 0,009 | 0,099 ± 0,006 |
 
-**Yorum:** `donem1` modeli burs bilgisine neredeyse bağımlı değildir (ROC-AUC farkı 0,003, dalgalanma içinde). `kayit` modelinde fark daha belirgindir (0,024): dönem başı tahmin performansının bir kısmı burs bilgisine dayanmaktadır. Burs bilgisi gerçekte kayıt sonrasında belirleniyorsa, `kayit` modelinin 0,80'lik ROC-AUC değeri **iyimser** olabilir; bu durumda daha güvenilir tahmin 0,78 civarındadır. Bu analiz sızıntıyı kanıtlamaz, yalnızca belirsizliğin büyüklüğünü gösterir. Burs değişkeni, modelde tutulmaya devam edilmektedir.
+Burs değişkeni çıkarıldığında ROC-AUC farkı `kayit` modelinde 0,024, `donem1` modelinde 0,003'tür. Burs bilgisi kayıt sonrasında belirleniyorsa, kayıt modelinin 0,800 değeri iyimser olabilir. Bu analiz ölçüm zamanını doğrulamaz. Burs bilgisi nihai modellerde yer alır.
 
 ## 6. Sınırlılıklar
 
-1. **Tek kurum, tek ülke.** Genellenebilirlik bilinmiyor. Başka bir kurumda yerel doğrulama ve olasılık kalibrasyonu yeniden yapılmalıdır. Bu veri setindeki Dropout oranı (%39,1) tipik bir kurumdan yüksek olabilir.
-2. **Etiket nedeni ayırt etmez.** Akademik, mali, kişisel ve kurum değişikliği nedenleri tek sınıfta toplanır.
-3. **Seçilim yanlılığı.** `Enrolled` öğrenciler eğitimde yok; arayüzde skor göstereceğimiz hâlâ okuyan öğrencileri model hiç görmedi.
-4. **`Scholarship holder` değişkeninin ölçüm zamanı belirsizdir.** Kayıt anında mı yoksa dönem içinde mi belirlendiği veri belgesinde net değildir; sızıntı olasılığı dışlanamaz. Bu değişken kullanıldı; çıkarılırsa dönem başı modelinin ROC-AUC'si 0,800'den 0,776'ya, 1. dönem modelinin 0,925'ten 0,922'ye düşer (bkz. 5.8). Burslu öğrenciler ayrıca model performansının en zayıf olduğu gruptur.
-5. **Ebeveyn öğrenim ve meslek değişkenleri** değiştirilemez sosyoekonomik arka planın vekilidir. Müdahaleye konu edilemezler ve sınıf temelli ayrımcılık riski taşırlar. Bu değişkenler arayüzde bir öğrenciyi "riskli" yapan ana neden olarak sunulmamalıdır.
-6. **Cinsiyetin modelden çıkarılması adaleti sağlamaz.** Bölüm, yaş gibi değişkenler vekil görevi görür; cinsiyet grupları arasındaki yakalama farkı cinsiyet çıkarıldıktan sonra da sürmektedir.
-7. **Sıfır değerlendirmeli öğrenciler** (321 kişi; bunların %76,6'sı Dropout). Bu grupta model ayırt edici değil; arayüz bu öğrencilere uyarı gösterir.
-8. **Kesinlik ve işaretlenen oran** bu veri setinin taban oranına bağlıdır (bkz. 5.5).
-9. **Gerçek dünya etkisi ölçülmedi.** Modelin kullanımının öğrencilerin bırakma oranlarını azalttığına dair bir kanıt yoktur; bu çalışma yalnızca tahmin doğruluğunu inceler.
-10. **Küçük sayısal farklar:** Aynı kodun farklı makinelerde ürettiği olasılıklar yaklaşık ±0,02 düzeyinde farklı olabilir.
+- Veri Portekiz'deki tek bir yükseköğretim kurumuna aittir. Bağımsız dış doğrulama yapılmamıştır. Sonuçlar Türkiye'deki üniversitelere doğrudan genellenemez.
+- Veri setinde okul bırakma tarihleri yer almaz. Çalışma geriye dönük ikili sınıflandırmadır ve tahminin bırakma olayından ne kadar önce yapılabildiği ölçülmemiştir. İleriye dönük erken uyarı başarısı doğrulanmamıştır.
+- `Enrolled` sınıfı analiz dışında tutulmuştur. Sonucu henüz belli olmayan öğrenciler için model performansı bu değerlendirmeyle bilinemez.
+- Burs bilgisinin ölçüm zamanı belirsizdir. Sonradan yapılan değişken seçimi çapraz doğrulama performansını iyimser gösterebilir.
+- Cinsiyeti dışarıda bırakmak adaleti garanti etmez. Burslu ve genç öğrencilerde duyarlılık düşüktür. Grup ortalamalarının yakınlığı tam kalibrasyon kanıtı değildir.
+- Ebeveyn bilgileri sosyoekonomik arka planın dolaylı göstergeleridir. SHAP, modelin bu bilgileri nasıl kullandığını açıklar ve nedensellik göstermez.
+- Modelin okul bırakma oranını azalttığı gösterilmemiştir. Uygulama akademik demonstrasyon amaçlıdır.
 
-## 7. Etik değerlendirme ve kullanım önerileri
+## 7. Tekrarlanabilirlik
 
-- **İnsan gözetimi:** Çıktı bir danışmanın değerlendirmesinin yerine geçmez, onu destekler. Öğrenci hakkında karar, modelin skoruna dayandırılmamalıdır.
-- **Damgalama riski:** "Riskli" etiketi öğrencinin kendisiyle paylaşılmamalı ya da yalnızca destek sunma amacıyla kullanılmalıdır. Arayüz dili "destek ihtiyacı" gibi damgalamayan ifadeleri tercih etmelidir.
-- **Adillik izleme:** Dağıtım sonrasında alt grup performansı düzenli izlenmelidir (bu depodaki `fairness.py` ve `report.py` yeniden kullanılabilir).
-- **Gizlilik:** Öğrenci verisi kişisel veridir; 6698 sayılı KVKK kapsamında amaçla sınırlılık, erişim kontrolü ve saklama süresi gereklidir.
-- **Eşikler** kurumun destek kapasitesine göre belirlenmelidir; işaretlenen öğrenci sayısı kapasiteyi aşıyorsa eşik yükseltilmeli ya da yalnızca en yüksek riskli öğrenciler listelenmelidir.
+Çapraz doğrulama ve bootstrap için rastgelelik tohumu 42'dir. [ML kurulum ve rapor adımları](../README.md#ham-veri-ve-rapor-üretimi) veri yolunu ve komutları belirtir. Model JSON üst bilgileri veri SHA-256 özetini, değişken sırasını ve eğitim kütüphanelerinin sürümlerini içerir. Rapor komutu geçici değerlendirme modelleri kurar ve global SHAP için depodaki eğitilmiş modelleri okur.
 
-## 8. Tekrarlanabilirlik
-
-- Tüm rastgelelik `RANDOM_STATE = 42` ile sabitlenmiştir.
-- Her modelin `models/<aşama>.json` dosyası, eğitim verisinin SHA-256 özetini, değişken listesini, kütüphane sürümlerini ve eğitim zamanını içerir.
-- Tabloların tamamı `python -m src.report` ile yeniden üretilir.
-- Tahmin katmanı girdileri doğrular: imkânsız değerler (negatif yaş, 0/1 dışı burs, 0–200 dışı not, geçilen ders > kayıtlı ders) reddedilir; eğitimde görülmemiş kategori kodları ve eğitim aralığı dışındaki değerler uyarı (`flags`) olarak döner. Kategorik kodlar `171` ve `171.0` biçiminde aynı işlenir (testlerle korunur).
-
-## 9. Kaynaklar
+## 8. Kaynaklar
 
 - Realinho, V., Machado, J., Baptista, L., & Martins, M. V. (2022). Predicting Student Dropout and Academic Success. *Data*, 7(11), 146. https://doi.org/10.3390/data7110146
 - Realinho, V., Vieira Martins, M., Machado, J., & Baptista, L. (2021). *Predict Students' Dropout and Academic Success* [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5MC89

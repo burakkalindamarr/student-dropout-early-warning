@@ -117,6 +117,15 @@ def _shap(model, X: pd.DataFrame):
     return pd.DataFrame(sv[:, :-1], columns=Xt.columns, index=X.index)
 
 
+def shap_direction(value: float) -> str:
+    """Gösterilen SHAP katkısının yönü."""
+    if value > 0:
+        return "riski artırıyor"
+    if value < 0:
+        return "riski azaltıyor"
+    return "nötr katkı"
+
+
 def predict_batch(df: pd.DataFrame, stage: str = "donem1", top_k: int = 5) -> list:
     """Birden çok öğrenci için tahmin listesi döndürür (JSON'a çevrilebilir sözlükler)."""
     model, meta = load_model(stage)
@@ -129,6 +138,7 @@ def predict_batch(df: pd.DataFrame, stage: str = "donem1", top_k: int = 5) -> li
     for i, p in enumerate(proba):
         row_shap = shap.iloc[i]
         top = row_shap.reindex(row_shap.abs().sort_values(ascending=False).index).head(top_k)
+        top = top.map(lambda value: round(float(value), 3))
         risk, tier = risk_ve_kademe(p, meta["thresholds"])
         flags = list(uyarilar[i])
         if stage == "donem1" and X.iloc[i][EVAL_COL] == 0:
@@ -141,8 +151,8 @@ def predict_batch(df: pd.DataFrame, stage: str = "donem1", top_k: int = 5) -> li
             "tier_label": config.TIER_LABELS[tier],
             "top_factors": [{
                 "feature": f, "label": config.FEATURE_LABELS.get(f, f),
-                "value": X[f].iloc[i].item(), "shap": round(float(v), 3),
-                "direction": "riski artırıyor" if v > 0 else "riski azaltıyor",
+                "value": X[f].iloc[i].item(), "shap": float(v),
+                "direction": shap_direction(v),
             } for f, v in top.items()],
             "group_effects": {                                             # ilişkili değişkenlerin toplam etkisi
                 "birinci_donem": round(float(row_shap[sem1_cols].sum()), 3),

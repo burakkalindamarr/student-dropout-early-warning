@@ -17,7 +17,7 @@ def subgroup_report(groups, y, p, threshold=0.5):
         pos, neg = (yy == 1).sum(), (yy == 0).sum()
         rows.append({
             "grup": g, "n": m.sum(), "dropout_orani": yy.mean(),
-            "ort_tahmin": pp.mean(),                                   # kalibrasyon kontrolü: dropout_orani'na yakın olmalı
+            "ort_tahmin": pp.mean(),                                   # gözlenen oranla grup düzeyinde karşılaştırılır
             "isaretlenen": pred.mean(),
             "duyarlilik": (pred & (yy == 1)).sum() / pos if pos else np.nan,    # gerçek Dropout'ların kaçı yakalandı
             "yanlis_alarm": (pred & (yy == 0)).sum() / neg if neg else np.nan,  # Graduate'lerin kaçına boşuna alarm

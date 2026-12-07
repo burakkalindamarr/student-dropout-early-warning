@@ -5,7 +5,7 @@ from sklearn.model_selection import RepeatedStratifiedKFold, cross_validate
 from src.data import RANDOM_STATE, get_xy
 from src.models import build_model
 
-# Eşikten bağımsız metrikler. Doğruluk (accuracy) bilerek yok: sınıflar dengesiz.
+# Eşikten bağımsız CV metrikleri. Accuracy ve F1 ayrıca OOF raporunda hesaplanır.
 SCORING = {
     "roc_auc": "roc_auc",
     "pr_auc": "average_precision",

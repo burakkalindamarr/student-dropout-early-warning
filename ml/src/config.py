@@ -1,4 +1,4 @@
-"""Proje genelinde kullanılan ayarlar. Eşikler bir POLİTİKA kararıdır; kurum kapasitesine göre değiştirilebilir."""
+"""Modellerin ve akademik demonun ortak ayarları."""
 
 MODELS_DIR = "models"
 MODEL_VERSION = "1.0.0"
@@ -9,7 +9,7 @@ STAGES = {
     "donem1": "final",        # 1. dönem sonu: kayıt + 1. dönem göstergeleri (21 değişken)
 }
 
-# Risk kademeleri: olasılık >= eşik ise o kademe (büyükten küçüğe kontrol edilir)
+# Demo kademeleri: üç basamağa yuvarlanmış olasılık eşiklerle karşılaştırılır.
 THRESHOLDS = {"yuksek": 0.5, "izlenecek": 0.3}
 TIER_LABELS = {"yuksek": "Yüksek risk", "izlenecek": "İzlenecek", "dusuk": "Düşük risk"}
 

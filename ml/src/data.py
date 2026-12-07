@@ -12,7 +12,7 @@ CATEGORICAL = [
     "Mother's occupation", "Father's occupation",
 ]
 
-# Kayıt anında bilinen 19 değişken (Debtor/Tuition: dönem içinde etkilenebilir, dışlandı)
+# İlk kayıt kümesi: 19 değişken (bursun ölçüm zamanı belirsiz, Debtor/Tuition dışarıda).
 ENROLLMENT = [
     "Marital status", "Application mode", "Application order", "Course",
     "Daytime/evening attendance", "Previous qualification",
@@ -48,9 +48,9 @@ def get_xy(df: pd.DataFrame, feature_set: str):
     return df[cols].copy(), df["dropout"]
 
 
-# Nihai kümeler: kural tabanlı çıkarımlar (hedef değişkene bakılmadan)
+# Nihai kümeler: veri incelemesinden sonra yapılan dört çıkarım.
 #  - neredeyse sabit sütunlar (%95+ tek değer): Educational special needs, International, Nationality
-#  - hassas ve performansa katkısı olmayan: Gender
+#  - hassas değişken, ön ablasyonda sınırlı performans farkı: Gender
 #  Ebeveyn öğrenim/meslek sütunları bilinçli olarak KALIR: kayıt öncesi bilgi az, kayıt modeline küçük katkı veriyor.
 DROPPED_FINAL = ["Educational special needs", "International", "Nationality", "Gender"]
 FEATURE_SETS["final_kayit"] = [c for c in ENROLLMENT if c not in DROPPED_FINAL]                  # dönem başı modeli

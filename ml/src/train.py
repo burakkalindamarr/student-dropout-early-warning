@@ -1,6 +1,6 @@
 """Nihai modelleri eğitir ve models/ klasörüne kaydeder.
 
-Çalıştırma (proje kökünden):  python -m src.train
+Çalıştırma (ml/ dizininden):  python -m src.train
 """
 import hashlib
 import json

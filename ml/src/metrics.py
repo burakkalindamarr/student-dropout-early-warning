@@ -6,19 +6,25 @@ from sklearn.metrics import average_precision_score, confusion_matrix, roc_auc_s
 from src.data import RANDOM_STATE
 
 
+def threshold_metrics(y, p, threshold):
+    """Yuvarlanmamış OOF olasılıklarını eşiğe göre değerlendirir (Dropout = 1)."""
+    tn, fp, fn, tp = confusion_matrix(y, np.asarray(p) >= threshold, labels=[0, 1]).ravel()
+    return {
+        "esik": threshold,
+        "duyarlilik": tp / (tp + fn) if tp + fn else np.nan,
+        "kesinlik": tp / (tp + fp) if tp + fp else 0.0,
+        "yanlis_alarm": fp / (fp + tn) if fp + tn else np.nan,
+        "isaretlenen": (tp + fp) / len(y),
+        "f1": 2 * tp / (2 * tp + fp + fn) if tp + fp + fn else 0.0,
+        "accuracy": (tp + tn) / len(y),
+        "tp": tp, "tn": tn, "fp": fp, "fn": fn,
+    }
+
+
 def threshold_table(y, p, thresholds=(0.2, 0.3, 0.4, 0.5, 0.6)):
     """Her eşikte duyarlılık, kesinlik, yanlış alarm oranı ve işaretlenen öğrenci oranı."""
-    rows = []
-    for t in thresholds:
-        tn, fp, fn, tp = confusion_matrix(y, p >= t).ravel()   # karışıklık matrisinin dört hücresi
-        rows.append({
-            "esik": t,
-            "duyarlilik": tp / (tp + fn),        # gerçek Dropout'ların kaçını yakaladık?
-            "kesinlik": tp / (tp + fp),          # 'riskli' dediklerimizin kaçı gerçekten Dropout?
-            "yanlis_alarm": fp / (fp + tn),      # Graduate'lerin kaçına boşuna alarm verdik?
-            "isaretlenen": (tp + fp) / len(y),   # öğrencilerin ne kadarı listeye girdi?
-        })
-    return pd.DataFrame(rows).round(3)
+    columns = ["esik", "duyarlilik", "kesinlik", "yanlis_alarm", "isaretlenen"]
+    return pd.DataFrame([threshold_metrics(y, p, t) for t in thresholds], columns=columns).round(3)
 
 
 def bootstrap_ci(y, p, n_boot=1000, seed=RANDOM_STATE):
