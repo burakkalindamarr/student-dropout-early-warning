@@ -35,11 +35,11 @@ Veri seti depoya **eklenmemiştir** (yeniden dağıtım yerine kaynağından ind
 
 ```bash
 python -m src.train        # models/ altına iki modeli (ve .json üst bilgilerini) kaydeder
-python -m pytest -q tests  # veri sızıntısı ve tahmin katmanı testleri
+python -m pytest -q tests  # sızıntı ve tahmin katmanı testleri (ham veri yoksa veriye bağlı testler atlanır)
 python -m src.report       # reports/tables/ altına tüm sonuç tablolarını yazar (birkaç dakika)
 ```
 
-> **Not:** CatBoost sonuçları farklı işlemci ve kütüphane sürümlerinde küçük farklar gösterebilir (ör. tek bir öğrencinin olasılığı ±0,01). Rapordaki sayılar `python -m src.report` ile kendi makinenizde yeniden üretilebilir.
+> **Not:** CatBoost sonuçları farklı işlemci ve kütüphane sürümlerinde küçük farklar gösterebilir (ör. tek bir öğrencinin olasılığı yaklaşık ±0,02). Rapordaki sayılar `python -m src.report` ile kendi makinenizde yeniden üretilebilir.
 
 ## Web arayüzüne entegrasyon
 
@@ -52,7 +52,9 @@ sonuc = predict_student(kayit_sozlugu, stage="donem1")   # tek öğrenci
 liste = predict_batch(dataframe, stage="donem1")          # birden çok öğrenci (risk listesi ekranı)
 ```
 
-**Girdi:** `models/<aşama>.json` dosyasındaki `features` listesindeki tüm alanları içeren bir sözlük. Sayısal olmayan ya da eksik değerler `ValueError` ile reddedilir.
+**Girdi:** `models/<aşama>.json` dosyasındaki `features` listesindeki tüm alanları içeren bir sözlük. İmkânsız değerler (negatif yaş, 0/1 dışı burs, 0–200 dışı giriş notu, geçilen ders > kayıtlı ders, tam sayı olmayan kategorik kod vb.), eksik ve sayısal olmayan değerler `ValueError` ile reddedilir. Eğitimde görülmemiş kategori kodları ve eğitim aralığı dışındaki değerler **reddedilmez**, çıktıdaki `flags` listesinde uyarı olarak döner. Kategorik kodlar `171` ya da `171.0` olarak gelse de aynı işlenir.
+
+**Hazır örnekler:** `examples/ornek_ogrenci.json` (tek öğrenci) ve `examples/ornek_ogrenciler.csv` (7 öğrenci, her kademeden örnek) modeli denemek için kullanılabilir. Bunlar herkese açık UCI veri setinden alınmıştır.
 
 **Çıktı** (JSON'a doğrudan çevrilebilir):
 
@@ -60,15 +62,30 @@ liste = predict_batch(dataframe, stage="donem1")          # birden çok öğrenc
 {
   "stage": "donem1",
   "model_version": "1.0.0",
-  "risk_probability": 0.916,
+  "risk_probability": 0.958,
   "tier": "yuksek",
   "tier_label": "Yüksek risk",
   "top_factors": [
-    {"feature": "Curricular units 1st sem (approved)", "label": "1. dönem: geçilen ders",
-     "value": 0.0, "shap": 2.41, "direction": "riski artırıyor"}
+    {
+      "feature": "Curricular units 1st sem (approved)",
+      "label": "1. dönem: geçilen ders",
+      "value": 0,
+      "shap": 2.935,
+      "direction": "riski artırıyor"
+    },
+    {
+      "feature": "Curricular units 1st sem (grade)",
+      "label": "1. dönem: not ortalaması",
+      "value": 0.0,
+      "shap": 0.908,
+      "direction": "riski artırıyor"
+    }
   ],
-  "group_effects": {"birinci_donem": 1.912, "kayit_bilgileri": 0.883},
-  "flags": ["1. dönemde hiç değerlendirmeye girilmemiş: ..."]
+  "group_effects": {
+    "birinci_donem": 3.067,
+    "kayit_bilgileri": 0.462
+  },
+  "flags": []
 }
 ```
 
@@ -91,6 +108,7 @@ Modeller `joblib` (pickle) biçiminde saklanır. **Yalnızca güvendiğiniz kayn
 ```
 ml/
 ├── data/raw/            # ham veri (depoya eklenmez, bkz. "Veri")
+├── examples/            # örnek öğrenci verisi (JSON, CSV): arayüz denemeleri ve testler için
 ├── models/              # eğitilmiş modeller (.joblib) ve üst bilgileri (.json)
 ├── notebooks/           # keşif ve deneme defterleri
 ├── reports/

@@ -33,6 +33,10 @@ def train_stage(df, stage: str, out_dir: Path) -> dict:
         "model_version": config.MODEL_VERSION,
         "features": list(X.columns),                                  # arayüzün istemesi gereken girdiler
         "categorical_features": [c for c in X.columns if c in CATEGORICAL],
+        "categorical_codes": {c: sorted(int(v) for v in X[c].unique())              # eğitimde görülen kodlar
+                              for c in X.columns if c in CATEGORICAL},
+        "numeric_ranges": {c: [float(X[c].min()), float(X[c].max())]                # eğitimde görülen aralıklar
+                           for c in X.columns if c not in CATEGORICAL},
         "thresholds": config.THRESHOLDS,
         "n_train": int(len(X)),
         "dropout_rate": round(float(y.mean()), 4),

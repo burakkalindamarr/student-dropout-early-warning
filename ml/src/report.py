@@ -9,7 +9,7 @@ import pandas as pd
 
 from src import config
 from src.calibration import oof_proba
-from src.data import load_data
+from src.data import FEATURE_SETS, load_data
 from src.evaluate import compare
 from src.fairness import subgroup_report
 from src.metrics import bootstrap_ci, threshold_table
@@ -54,6 +54,13 @@ def main():
         alt = pd.concat(parcalar, ignore_index=True)
         alt.to_csv(OUT / f"{stage}_alt_gruplar.csv", index=False)
         print(f"\n== [{stage}] ALT GRUPLAR ==\n", alt.to_string(index=False))
+
+    # 4) Duyarlılık analizi: burs değişkeni çıkarılırsa (ölçüm zamanı belirsiz olduğu için)
+    FEATURE_SETS["final_kayit_bursuz"] = [c for c in FEATURE_SETS["final_kayit"] if c != "Scholarship holder"]
+    FEATURE_SETS["final_bursuz"] = [c for c in FEATURE_SETS["final"] if c != "Scholarship holder"]
+    burs = compare(df, ["final_kayit", "final_kayit_bursuz", "final", "final_bursuz"], ["catboost"])
+    burs.to_csv(OUT / "duyarlilik_burs.csv", index=False)
+    print("\n== DUYARLILIK (burs değişkeni çıkarılırsa) ==\n", burs.to_string(index=False))
     print(f"\nTablolar kaydedildi: {OUT}/")
 
 

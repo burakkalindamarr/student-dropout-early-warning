@@ -1,7 +1,9 @@
 """Veri hattı testleri: hedef tanımı ve sızıntı korumaları."""
+from pathlib import Path
+
 import pytest
 
-from src.data import FEATURE_SETS, get_xy, load_data
+from src.data import FEATURE_SETS, RAW_PATH, get_xy, load_data
 
 YASAKLI = ["Target", "dropout", "2nd sem", "Unemployment", "Inflation", "GDP", "Debtor", "Tuition"]
 HASSAS_CIKARILAN = ["Gender", "Nationality", "International", "Educational special needs"]
@@ -9,6 +11,8 @@ HASSAS_CIKARILAN = ["Gender", "Nationality", "International", "Educational speci
 
 @pytest.fixture(scope="module")
 def df():
+    if not Path(RAW_PATH).exists():
+        pytest.skip("Ham veri yok: README'deki 'Veri' bölümüne bakın")
     return load_data()
 
 

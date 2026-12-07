@@ -37,3 +37,21 @@ FEATURE_LABELS = {
     "Curricular units 1st sem (grade)": "1. dönem: not ortalaması",
     "Curricular units 1st sem (without evaluations)": "1. dönem: değerlendirmesiz ders",
 }
+
+# Girdi doğrulama: bu kurallardan biri ihlal edilirse tahmin ÜRETİLMEZ (ValueError).
+# Kategorik kodlar için ayrıca otomatik kural uygulanır: tam sayı ve >= 0.
+HARD_RULES = {
+    "Daytime/evening attendance": {"min": 0, "max": 1, "integer": True},
+    "Displaced": {"min": 0, "max": 1, "integer": True},
+    "Scholarship holder": {"min": 0, "max": 1, "integer": True},
+    "Application order": {"min": 0, "max": 9, "integer": True},
+    "Previous qualification (grade)": {"min": 0, "max": 200},
+    "Admission grade": {"min": 0, "max": 200},
+    "Age at enrollment": {"min": 15, "max": 100, "integer": True},
+    "Curricular units 1st sem (credited)": {"min": 0, "integer": True},
+    "Curricular units 1st sem (enrolled)": {"min": 0, "integer": True},
+    "Curricular units 1st sem (evaluations)": {"min": 0, "integer": True},
+    "Curricular units 1st sem (approved)": {"min": 0, "integer": True},
+    "Curricular units 1st sem (without evaluations)": {"min": 0, "integer": True},
+    "Curricular units 1st sem (grade)": {"min": 0, "max": 20},
+}

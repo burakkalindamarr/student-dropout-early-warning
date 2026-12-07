@@ -4,11 +4,12 @@ Kullanım:
     from src.predict import predict_student, predict_batch
     sonuc = predict_student({...}, stage="donem1")
 """
+import json
 from functools import lru_cache
 from pathlib import Path
 
 import joblib
-import json
+import numpy as np
 import pandas as pd
 from catboost import Pool
 
@@ -17,6 +18,8 @@ from src.data import SEM1
 
 ROOT = Path(__file__).resolve().parents[1]          # proje kökü (çağıran kodun çalışma klasöründen bağımsız)
 EVAL_COL = "Curricular units 1st sem (evaluations)"
+ENROLLED_COL = "Curricular units 1st sem (enrolled)"
+APPROVED_COL = "Curricular units 1st sem (approved)"
 
 
 @lru_cache(maxsize=None)
@@ -39,17 +42,71 @@ def _tier(p: float, thresholds: dict) -> str:
     return "dusuk"
 
 
-def _validate(df: pd.DataFrame, meta: dict) -> pd.DataFrame:
-    """Girdiyi doğrular: eksik sütun, eksik değer ve sayısal olmayan değer reddedilir."""
+def risk_ve_kademe(p: float, thresholds: dict):
+    """Ekranda gösterilen (3 basamağa yuvarlanmış) olasılıkla kademeyi AYNI değerden üretir.
+    Böylece '0,500' gösterilip 'İzlenecek' etiketlenmesi gibi tutarsızlık oluşmaz."""
+    p_yuvarlak = round(float(p), 3)
+    return p_yuvarlak, _tier(p_yuvarlak, thresholds)
+
+
+def _satirlar(mask) -> str:
+    """Hatalı satırların (1'den başlayan) numaralarını kısa bir metne çevirir."""
+    idx = [int(i) + 1 for i in np.flatnonzero(np.asarray(mask))]
+    return ", ".join(map(str, idx[:5])) + (" ..." if len(idx) > 5 else "")
+
+
+def _validate(df: pd.DataFrame, meta: dict):
+    """Girdiyi doğrular ve temizler.
+
+    - İmkânsız değerler (negatif yaş, 0/1 dışı burs, 200 üstü not vb.) ValueError ile reddedilir.
+    - Eğitimde görülmemiş kategori kodları ve eğitim aralığı dışındaki değerler reddedilmez,
+      bunun yerine o öğrenci için uyarı (flag) üretilir. Döndürür: (X, uyarılar).
+    """
     eksik = [c for c in meta["features"] if c not in df.columns]
     if eksik:
         raise ValueError(f"Eksik alanlar: {eksik}")
-    X = df[meta["features"]].copy()                  # sütun sırası eğitimdekiyle aynı olmalı
+    X = df[meta["features"]].copy().reset_index(drop=True)     # sütun sırası eğitimdekiyle aynı olmalı
     if X.isna().any().any():
         raise ValueError("Eksik değer var; model eksik veriyle eğitilmedi, tahmin üretilmez.")
     for c in X.columns:
-        X[c] = pd.to_numeric(X[c], errors="raise")   # kodlar ve notlar sayı olmalı
-    return X
+        try:
+            X[c] = pd.to_numeric(X[c], errors="raise")       # kodlar ve notlar sayı olmalı
+        except (ValueError, TypeError):
+            raise ValueError(f"Sayısal olmayan değer: {config.FEATURE_LABELS.get(c, c)}")
+
+    hatalar = []
+    for c in X.columns:
+        s, ad = X[c], config.FEATURE_LABELS.get(c, c)
+        kural = {"min": 0, "integer": True} if c in meta["categorical_features"] else config.HARD_RULES.get(c, {})
+        if not np.isfinite(s).all():
+            hatalar.append(f"{ad}: sonsuz değer (satır {_satirlar(~np.isfinite(s))})")
+            continue
+        if kural.get("integer") and (s % 1 != 0).any():
+            hatalar.append(f"{ad}: tam sayı olmalı (satır {_satirlar(s % 1 != 0)})")
+        if "min" in kural and (s < kural["min"]).any():
+            hatalar.append(f"{ad}: {kural['min']} değerinden küçük olamaz (satır {_satirlar(s < kural['min'])})")
+        if "max" in kural and (s > kural["max"]).any():
+            hatalar.append(f"{ad}: {kural['max']} değerinden büyük olamaz (satır {_satirlar(s > kural['max'])})")
+    if ENROLLED_COL in X.columns and APPROVED_COL in X.columns:   # mantıksal tutarlılık
+        bozuk = X[APPROVED_COL] > X[ENROLLED_COL]
+        if bozuk.any():
+            hatalar.append(f"Geçilen ders sayısı kayıtlı ders sayısını aşamaz (satır {_satirlar(bozuk)})")
+    if hatalar:
+        raise ValueError("Geçersiz girdi: " + "; ".join(hatalar))
+
+    for c in meta["categorical_features"]:
+        X[c] = X[c].astype("int64")                          # 171.0 ile 171 AYNI kod olmalı (eğitimde int idi)
+
+    uyarilar = [[] for _ in range(len(X))]
+    for c, bilinen in meta.get("categorical_codes", {}).items():
+        for i in np.flatnonzero(~X[c].isin(bilinen)):
+            uyarilar[i].append(f"{config.FEATURE_LABELS.get(c, c)}: {X[c].iloc[i]} kodu eğitim verisinde yok; "
+                               "bu alan için tahmin güvenilir olmayabilir.")
+    for c, (lo, hi) in meta.get("numeric_ranges", {}).items():
+        for i in np.flatnonzero((X[c] < lo) | (X[c] > hi)):
+            uyarilar[i].append(f"{config.FEATURE_LABELS.get(c, c)}: {X[c].iloc[i]:g} eğitim verisinin aralığının "
+                               f"({lo:g}–{hi:g}) dışında; tahmin güvenilir olmayabilir.")
+    return X, uyarilar
 
 
 def _shap(model, X: pd.DataFrame):
@@ -63,7 +120,7 @@ def _shap(model, X: pd.DataFrame):
 def predict_batch(df: pd.DataFrame, stage: str = "donem1", top_k: int = 5) -> list:
     """Birden çok öğrenci için tahmin listesi döndürür (JSON'a çevrilebilir sözlükler)."""
     model, meta = load_model(stage)
-    X = _validate(df, meta)
+    X, uyarilar = _validate(df, meta)
     proba = model.predict_proba(X)[:, 1]
     shap = _shap(model, X)
     sem1_cols = [c for c in SEM1 if c in shap.columns]
@@ -72,19 +129,19 @@ def predict_batch(df: pd.DataFrame, stage: str = "donem1", top_k: int = 5) -> li
     for i, p in enumerate(proba):
         row_shap = shap.iloc[i]
         top = row_shap.reindex(row_shap.abs().sort_values(ascending=False).index).head(top_k)
-        tier = _tier(float(p), meta["thresholds"])
-        flags = []
+        risk, tier = risk_ve_kademe(p, meta["thresholds"])
+        flags = list(uyarilar[i])
         if stage == "donem1" and X.iloc[i][EVAL_COL] == 0:
             flags.append("1. dönemde hiç değerlendirmeye girilmemiş: model bu grupta güvenilir ayrım yapmayabilir, doğrudan inceleyin.")
         sonuclar.append({
             "stage": stage,
             "model_version": meta["model_version"],
-            "risk_probability": round(float(p), 3),
+            "risk_probability": risk,
             "tier": tier,
             "tier_label": config.TIER_LABELS[tier],
             "top_factors": [{
                 "feature": f, "label": config.FEATURE_LABELS.get(f, f),
-                "value": X.iloc[i][f].item(), "shap": round(float(v), 3),
+                "value": X[f].iloc[i].item(), "shap": round(float(v), 3),
                 "direction": "riski artırıyor" if v > 0 else "riski azaltıyor",
             } for f, v in top.items()],
             "group_effects": {                                             # ilişkili değişkenlerin toplam etkisi

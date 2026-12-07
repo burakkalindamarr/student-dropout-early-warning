@@ -179,18 +179,31 @@ SHAP değerlerini yorumlarken:
 - İlişkili değişkenler (geçilen, kayıtlı, değerlendirilen ders sayısı, not) katkıyı paylaşır ve ters işaretli katkılar birbirini kısmen götürebilir. Bu yüzden arayüzde **grup düzeyindeki toplam etki** (`group_effects`) tek tek katkılardan önce gösterilmelidir.
 - Nihai model tüm veriyle eğitildiği için SHAP değerleri eğitim verisi üzerindedir; performans kanıtı değil, açıklama içindir.
 
+### 5.8 Duyarlılık analizi: burs değişkeni çıkarılırsa
+
+`Scholarship holder` değişkeninin kayıt anında mı yoksa dönem içinde mi belirlendiği belirsizdir (bkz. Sınırlılıklar). Değişken çıkarılıp aynı CV ile (CatBoost) yeniden değerlendirildi:
+
+| Aşama | Değişken kümesi | ROC-AUC | PR-AUC | Brier |
+|---|---|---|---|---|
+| `kayit` | Burs dahil (15) | 0,800 ± 0,016 | 0,719 ± 0,028 | 0,176 ± 0,008 |
+| `kayit` | Burs hariç (14) | 0,776 ± 0,016 | 0,695 ± 0,026 | 0,185 ± 0,007 |
+| `donem1` | Burs dahil (21) | 0,925 ± 0,011 | 0,916 ± 0,009 | 0,097 ± 0,006 |
+| `donem1` | Burs hariç (20) | 0,922 ± 0,010 | 0,912 ± 0,009 | 0,099 ± 0,006 |
+
+**Yorum:** `donem1` modeli burs bilgisine neredeyse bağımlı değildir (ROC-AUC farkı 0,003, dalgalanma içinde). `kayit` modelinde fark daha belirgindir (0,024): dönem başı tahmin performansının bir kısmı burs bilgisine dayanmaktadır. Burs bilgisi gerçekte kayıt sonrasında belirleniyorsa, `kayit` modelinin 0,80'lik ROC-AUC değeri **iyimser** olabilir; bu durumda daha güvenilir tahmin 0,78 civarındadır. Bu analiz sızıntıyı kanıtlamaz, yalnızca belirsizliğin büyüklüğünü gösterir. Burs değişkeni, modelde tutulmaya devam edilmektedir.
+
 ## 6. Sınırlılıklar
 
 1. **Tek kurum, tek ülke.** Genellenebilirlik bilinmiyor. Başka bir kurumda yerel doğrulama ve olasılık kalibrasyonu yeniden yapılmalıdır. Bu veri setindeki Dropout oranı (%39,1) tipik bir kurumdan yüksek olabilir.
 2. **Etiket nedeni ayırt etmez.** Akademik, mali, kişisel ve kurum değişikliği nedenleri tek sınıfta toplanır.
 3. **Seçilim yanlılığı.** `Enrolled` öğrenciler eğitimde yok; arayüzde skor göstereceğimiz hâlâ okuyan öğrencileri model hiç görmedi.
-4. **`Scholarship holder` değişkeninin ölçüm zamanı belirsizdir.** Kayıt anında mı yoksa dönem içinde mi belirlendiği veri belgesinde net değildir; sızıntı olasılığı dışlanamaz. Bu değişken kullanıldı, ancak burslu öğrencilerde model performansı en zayıf olan gruptur.
+4. **`Scholarship holder` değişkeninin ölçüm zamanı belirsizdir.** Kayıt anında mı yoksa dönem içinde mi belirlendiği veri belgesinde net değildir; sızıntı olasılığı dışlanamaz. Bu değişken kullanıldı; çıkarılırsa dönem başı modelinin ROC-AUC'si 0,800'den 0,776'ya, 1. dönem modelinin 0,925'ten 0,922'ye düşer (bkz. 5.8). Burslu öğrenciler ayrıca model performansının en zayıf olduğu gruptur.
 5. **Ebeveyn öğrenim ve meslek değişkenleri** değiştirilemez sosyoekonomik arka planın vekilidir. Müdahaleye konu edilemezler ve sınıf temelli ayrımcılık riski taşırlar. Bu değişkenler arayüzde bir öğrenciyi "riskli" yapan ana neden olarak sunulmamalıdır.
 6. **Cinsiyetin modelden çıkarılması adaleti sağlamaz.** Bölüm, yaş gibi değişkenler vekil görevi görür; cinsiyet grupları arasındaki yakalama farkı cinsiyet çıkarıldıktan sonra da sürmektedir.
 7. **Sıfır değerlendirmeli öğrenciler** (321 kişi; bunların %76,6'sı Dropout). Bu grupta model ayırt edici değil; arayüz bu öğrencilere uyarı gösterir.
 8. **Kesinlik ve işaretlenen oran** bu veri setinin taban oranına bağlıdır (bkz. 5.5).
 9. **Gerçek dünya etkisi ölçülmedi.** Modelin kullanımının öğrencilerin bırakma oranlarını azalttığına dair bir kanıt yoktur; bu çalışma yalnızca tahmin doğruluğunu inceler.
-10. **Küçük sayısal farklar:** Aynı kodun farklı makinelerde ürettiği olasılıklar ±0,01 düzeyinde farklı olabilir.
+10. **Küçük sayısal farklar:** Aynı kodun farklı makinelerde ürettiği olasılıklar yaklaşık ±0,02 düzeyinde farklı olabilir.
 
 ## 7. Etik değerlendirme ve kullanım önerileri
 
@@ -205,6 +218,7 @@ SHAP değerlerini yorumlarken:
 - Tüm rastgelelik `RANDOM_STATE = 42` ile sabitlenmiştir.
 - Her modelin `models/<aşama>.json` dosyası, eğitim verisinin SHA-256 özetini, değişken listesini, kütüphane sürümlerini ve eğitim zamanını içerir.
 - Tabloların tamamı `python -m src.report` ile yeniden üretilir.
+- Tahmin katmanı girdileri doğrular: imkânsız değerler (negatif yaş, 0/1 dışı burs, 0–200 dışı not, geçilen ders > kayıtlı ders) reddedilir; eğitimde görülmemiş kategori kodları ve eğitim aralığı dışındaki değerler uyarı (`flags`) olarak döner. Kategorik kodlar `171` ve `171.0` biçiminde aynı işlenir (testlerle korunur).
 
 ## 9. Kaynaklar
 

@@ -1,0 +1,5 @@
+kume,model,roc_auc,pr_auc,brier
+final_kayit,catboost,0.800 ± 0.016,0.719 ± 0.028,0.176 ± 0.008
+final_kayit_bursuz,catboost,0.776 ± 0.016,0.695 ± 0.026,0.185 ± 0.007
+final,catboost,0.925 ± 0.011,0.916 ± 0.009,0.097 ± 0.006
+final_bursuz,catboost,0.922 ± 0.010,0.912 ± 0.009,0.099 ± 0.006
