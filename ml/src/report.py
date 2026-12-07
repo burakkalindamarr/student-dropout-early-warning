@@ -21,7 +21,8 @@ OUT = Path("reports/tables")
 FIGURES = Path("reports/figures")
 EVAL_COL = "Curricular units 1st sem (evaluations)"
 DECISION_THRESHOLD = 0.5   # OOF değerlendirmesi ham olasılıkla yapılır.
-FINAL_MODELS = ["dummy", "logreg", "catboost"]
+FINAL_MODELS = ["dummy", "logreg", "rf", "catboost"]
+SENSITIVITY_MODELS = ["dummy", "logreg", "catboost"]
 
 
 def main():
@@ -37,7 +38,7 @@ def main():
 
     # 2) Duyarlılık analizi: 1. dönemde hiç değerlendirmesi olmayanlar çıkarılırsa
     df_f = df[df[EVAL_COL] > 0].reset_index(drop=True)
-    duy = compare(df_f, ["final"], FINAL_MODELS)
+    duy = compare(df_f, ["final"], SENSITIVITY_MODELS)
     duy.to_csv(OUT / "duyarlilik_sifir_degerlendirme_haric.csv", index=False)
     print(f"\n== DUYARLILIK (sıfır değerlendirmeliler hariç, n={len(df_f)}) ==\n", duy.to_string(index=False))
 

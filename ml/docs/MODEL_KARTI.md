@@ -9,7 +9,7 @@ Bu model kartı, üniversite bitirme projesindeki iki CatBoost modelinin yöntem
 | Tür | CatBoost sınıflandırıcı (500 iterasyon, öğrenme oranı 0,05, derinlik 6) |
 | Çıktı | Okulu bırakma olasılığı (0–1) ve risk kademesi |
 | Aşamalar | `kayit` (dönem başı, 15 değişken) ve `donem1` (1. dönem sonu, 21 değişken) |
-| Nihai karşılaştırma | CatBoost, lojistik regresyon ve sınıf oranını tahmin eden `DummyClassifier(strategy="prior")` taban çizgisi |
+| Nihai karşılaştırma | CatBoost, lojistik regresyon, Random Forest ve sınıf oranını tahmin eden `DummyClassifier(strategy="prior")` taban çizgisi |
 | Açıklama | SHAP (CatBoost yerleşik TreeSHAP), log-odds ölçeğinde |
 | Eğitim | Nihai modeller tüm veriyle (n = 3630) eğitilir; performans çapraz doğrulamada değerlendirilir |
 
@@ -45,7 +45,7 @@ Bu model kartı, üniversite bitirme projesindeki iki CatBoost modelinin yöntem
 - PR-AUC, `average_precision` (Average Precision, AP) yöntemiyle hesaplanır. Sabit olasılık veren taban çizgisinin AP değeri Dropout oranına karşılık gelir. ROC-AUC ve AP temel metriklerdir.
 - Duyarlılık, kesinlik, yanlış alarm oranı, F1, accuracy ve karışıklık matrisi **5 katlı out-of-fold (OOF)** tahminlerden gelir. Her satır, kendisini eğitimde görmeyen modelin ham Dropout olasılığıyla değerlendirilir. Ana karar eşiği **0,5** olup eşitlik pozitif sınıfa dahildir.
 - Bootstrap güven aralıkları OOF tahminleri üzerinde 1000 öğrenci yeniden örneklemesiyle hesaplanır. Bu işlem, model eğitimi ve değişken seçiminin belirsizliğini bütünüyle kapsamaz.
-- Ön deneylerde tek bir %80/%20 bölme ve ayrı iç içe çapraz doğrulama denemeleri kullanıldı. Ön deney skorları nihai tablolara dahil edilmedi. Random Forest modeli kodda bulunur. Nihai karşılaştırma CatBoost, lojistik regresyon ve `DummyClassifier` ile sınırlıdır.
+- Ön deneylerde tek bir %80/%20 bölme ve ayrı iç içe çapraz doğrulama denemeleri kullanıldı. Ön deney skorları nihai tablolara dahil edilmedi. Ana karşılaştırma CatBoost, lojistik regresyon, Random Forest ve `DummyClassifier` modellerini içerir. Random Forest için 500 ağaç, `min_samples_leaf=3`, seed 42 ve kategorik girdilerde kat içi one-hot kodlama kullanılır.
 
 ## 5. Sonuçlar
 
@@ -55,12 +55,14 @@ Bu model kartı, üniversite bitirme projesindeki iki CatBoost modelinin yöntem
 |---|---|---|---|---|
 | `kayit` | Taban çizgisi | 0,500 ± 0,000 | 0,391 ± 0,001 | 0,238 ± 0,000 |
 | `kayit` | Lojistik regresyon | 0,798 ± 0,013 | 0,713 ± 0,024 | 0,177 ± 0,006 |
+| `kayit` | Random Forest | 0,795 ± 0,012 | 0,714 ± 0,018 | 0,180 ± 0,004 |
 | `kayit` | **CatBoost** | **0,800 ± 0,016** | **0,719 ± 0,028** | **0,176 ± 0,008** |
 | `donem1` | Taban çizgisi | 0,500 ± 0,000 | 0,391 ± 0,001 | 0,238 ± 0,000 |
 | `donem1` | Lojistik regresyon | 0,921 ± 0,009 | 0,911 ± 0,009 | 0,099 ± 0,005 |
+| `donem1` | Random Forest | 0,914 ± 0,010 | 0,903 ± 0,009 | 0,112 ± 0,004 |
 | `donem1` | **CatBoost** | **0,925 ± 0,011** | **0,916 ± 0,009** | **0,097 ± 0,006** |
 
-Birinci dönem göstergeleri eklendiğinde CatBoost'un ROC-AUC ortalaması 0,800'den 0,925'e yükseldi. CatBoost ve lojistik regresyonun gözlemlenen performansları iki aşamada da birbirine yakındır. CatBoost, kategorik değişkenleri doğrudan işleyebildiği ve yerleşik TreeSHAP katkılarını özgün değişkenler düzeyinde ürettiği için tercih edildi.
+Birinci dönem göstergeleri eklendiğinde CatBoost'un ROC-AUC ortalaması 0,800'den 0,925'e yükseldi. CatBoost ve lojistik regresyonun gözlemlenen performansları iki aşamada da birbirine yakındır. Random Forest sonuçları 7 Aralık 2026 tarihinde araştırmacının yerel ortamında 3630 satırla `compare(df, ["final_kayit", "final"], ["rf"])` komutundan alınmıştır; bu güncellemede bağımsız olarak yeniden çalıştırılmamıştır. Farkların istatistiksel anlamlılığı gösterilmemiştir. CatBoost, kategorik değişkenleri doğrudan işleyebildiği ve yerleşik TreeSHAP katkılarını özgün değişkenler düzeyinde ürettiği için tercih edildi.
 
 ### 5.2 Bootstrap %95 güven aralıkları (nihai CatBoost, out-of-fold)
 
@@ -76,6 +78,8 @@ Birinci dönem göstergeleri eklendiğinde CatBoost'un ROC-AUC ortalaması 0,800
 | Taban çizgisi | 0,500 ± 0,000 | 0,355 ± 0,000 | 0,229 ± 0,000 |
 | Lojistik regresyon | 0,916 ± 0,015 | 0,897 ± 0,016 | 0,097 ± 0,009 |
 | CatBoost | 0,917 ± 0,012 | 0,899 ± 0,013 | 0,096 ± 0,008 |
+
+Bu duyarlılık analizi mevcut üç modelle sınırlıdır; Random Forest yalnızca ana karşılaştırmada değerlendirilmiştir.
 
 321 öğrenci çıkarıldığında CatBoost'un ROC-AUC değeri 0,917 oldu. Alt örneklemde de yüksek ayırt etme performansı gözlendi. Bu analiz farklı örneklemler üzerindeki sonuçları karşılaştırır.
 
@@ -184,6 +188,10 @@ Her iki model için global TreeSHAP grafiği ve ortalama mutlak katkı tablosu �
 | `donem1` | Burs hariç (20) | 0,922 ± 0,010 | 0,912 ± 0,009 | 0,099 ± 0,006 |
 
 Burs değişkeni çıkarıldığında ROC-AUC farkı `kayit` modelinde 0,024, `donem1` modelinde 0,003'tür. Burs bilgisi kayıt sonrasında belirleniyorsa, kayıt modelinin 0,800 değeri iyimser olabilir. Bu analiz ölçüm zamanını doğrulamaz. Burs bilgisi nihai modellerde yer alır.
+
+### 5.9 Bireysel hata analizi (ek deney)
+
+`python -m src.error_analysis` komutu aynı 5 katlı OOF düzeninde hatalı tahminlerin TreeSHAP açıklamalarını ilgili test katının modeliyle üretir. Her aşamada yanlış pozitif ve yanlış negatiflerden eşiğe en yakın ve en yüksek güvenli örnekler seçilir; temsilî veya rastgele örneklem oldukları iddia edilmez. Sonuçlar `reports/tables/oof_hata_ozeti.csv` ve `reports/tables/oof_hata_ornekleri.csv` dosyalarına yazılır. Bu ek deneyin vaka sonuçları henüz hesaplanmamıştır.
 
 ## 6. Sınırlılıklar
 

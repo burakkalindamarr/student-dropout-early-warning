@@ -67,7 +67,7 @@ Ham veri olmadan tahmin yapılabilir. Ham veriye bağlı testler dosya yoksa atl
 
 | Çıktı | Değerlendirme kaynağı |
 |---|---|
-| [Model karşılaştırması](reports/tables/cv_karsilastirma.csv) ve duyarlılık analizleri | 3 tekrarlı 5 katlı tabakalı çapraz doğrulama. Nihai karşılaştırma CatBoost, lojistik regresyon ve `DummyClassifier` taban çizgisinden oluşur. |
+| [Model karşılaştırması](reports/tables/cv_karsilastirma.csv) ve duyarlılık analizleri | 3 tekrarlı 5 katlı tabakalı çapraz doğrulama. Ana karşılaştırma CatBoost, lojistik regresyon, Random Forest ve `DummyClassifier` taban çizgisinden oluşur. Sıfır değerlendirme duyarlılık analizi önceki üç modeli kullanır. |
 | [Eşik, alt grup ve bootstrap tabloları](reports/tables/) ve [kalibrasyon grafiği](reports/figures/kalibrasyon_final.png) | 5 katlı out-of-fold (OOF) olasılıkları. Her öğrenci kendi örneğini görmeyen bir modelle değerlendirilir. |
 | [F1, accuracy ve karışıklık matrisi](reports/tables/siniflandirma_ve_karisiklik_matrisi.csv) | 5 katlı OOF olasılıkları, 0,5 karar eşiği |
 | [Global TreeSHAP grafikleri](reports/figures/) ve önem tabloları | Kaydedilmiş iki CatBoost modelinin 3630 analiz satırı üzerindeki ortalama mutlak SHAP katkıları |
@@ -75,3 +75,13 @@ Ham veri olmadan tahmin yapılabilir. Ham veriye bağlı testler dosya yoksa atl
 ROC-AUC ve Average Precision yöntemiyle hesaplanan PR-AUC (AP) temel metriklerdir. Brier skoru olasılık hatasını özetler. F1 ve accuracy 0,5 eşiğine bağlı yardımcı metriklerdir. [Model kartı](docs/MODEL_KARTI.md) nihai metrikleri, değişken çıkarma gerekçelerini, ön deneylerin kapsamını ve bilimsel sınırlılıkları açıklar.
 
 Veri atfı ve CC BY 4.0 bilgisi [ana README'de](../README.md#veri-ve-atıf), kod lisansı [LICENSE](../LICENSE) dosyasındadır.
+
+### Ek bireysel hata analizi
+
+`ml/` dizininde ham veri mevcutken:
+
+```bash
+MPLBACKEND=Agg python -m src.error_analysis
+```
+
+Her aşamada 0,5 eşikte OOF yanlış pozitif ve yanlış negatif sayıları ile en yakın/en yüksek güvenli hata örneklerinin ilk beş TreeSHAP katkısı üretilir. Her açıklama öğrenciyi eğitimde görmemiş kat modeline aittir. CSV dosyalarında kimlik veya tam öğrenci kaydı yer almaz; seçilmiş örnekler tüm hataları temsil etmez. Sonuçlar henüz çalıştırılmamıştır.
