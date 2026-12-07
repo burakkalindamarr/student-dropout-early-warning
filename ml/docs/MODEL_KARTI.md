@@ -191,7 +191,7 @@ Burs değişkeni çıkarıldığında ROC-AUC farkı `kayit` modelinde 0,024, `d
 
 ### 5.9 Bireysel hata analizi (ek deney)
 
-`python -m src.error_analysis` komutu aynı 5 katlı OOF düzeninde hatalı tahminlerin TreeSHAP açıklamalarını ilgili test katının modeliyle üretir. Her aşamada yanlış pozitif ve yanlış negatiflerden eşiğe en yakın ve en yüksek güvenli örnekler seçilir; temsilî veya rastgele örneklem oldukları iddia edilmez. Sonuçlar `reports/tables/oof_hata_ozeti.csv` ve `reports/tables/oof_hata_ornekleri.csv` dosyalarına yazılır. Bu ek deneyin vaka sonuçları henüz hesaplanmamıştır.
+`python -m src.error_analysis` komutu aynı 5 katlı OOF düzeninde hatalı tahminlerin TreeSHAP açıklamalarını ilgili test katının modeliyle üretir. Her aşamada yanlış pozitif ve yanlış negatiflerden eşiğe en yakın ve en yüksek güvenli örnekler seçilir; temsilî veya rastgele örneklem oldukları iddia edilmez. Sonuçlar `reports/tables/oof_hata_ozeti.csv` ve `reports/tables/oof_hata_ornekleri.csv` dosyalarına yazılır. Deney tamamlanmış, aynı GitHub Actions ortamında standart OOF hesabıyla hata matrisi eşleşmiştir. [Hata analizi ve ortam farkları](OOF_HATA_ANALIZI.md) ayrı olarak belgelenmiştir.
 
 ## 6. Sınırlılıklar
 

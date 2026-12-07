@@ -84,4 +84,4 @@ Veri atfı ve CC BY 4.0 bilgisi [ana README'de](../README.md#veri-ve-atıf), kod
 MPLBACKEND=Agg python -m src.error_analysis
 ```
 
-Her aşamada 0,5 eşikte OOF yanlış pozitif ve yanlış negatif sayıları ile en yakın/en yüksek güvenli hata örneklerinin ilk beş TreeSHAP katkısı üretilir. Her açıklama öğrenciyi eğitimde görmemiş kat modeline aittir. CSV dosyalarında kimlik veya tam öğrenci kaydı yer almaz; seçilmiş örnekler tüm hataları temsil etmez. Sonuçlar henüz çalıştırılmamıştır.
+Her aşamada 0,5 eşikte OOF yanlış pozitif ve yanlış negatif sayıları ile en yakın/en yüksek güvenli hata örneklerinin ilk beş TreeSHAP katkısı üretilir. Her açıklama öğrenciyi eğitimde görmemiş kat modeline aittir. CSV dosyalarında kimlik veya tam öğrenci kaydı yer almaz; seçilmiş örnekler tüm hataları temsil etmez. Deney tamamlanmıştır: [hata analizi ve doğrulama](docs/OOF_HATA_ANALIZI.md).

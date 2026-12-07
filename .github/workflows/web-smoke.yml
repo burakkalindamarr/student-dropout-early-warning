@@ -1,0 +1,60 @@
+name: Canlı web prototipi kontrolü
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/web-smoke.yml']
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Canlı prototip, veri ve tahmin API'si
+        run: |
+          python3 - <<'PY'
+          import csv, io, json, math, urllib.request, urllib.error
+          base = "https://akademik-icgoru.vercel.app"
+          def request(path, data=None, expected=200):
+              payload = json.dumps(data).encode() if data is not None else None
+              req = urllib.request.Request(base + path, data=payload,
+                  headers={"Content-Type":"application/json", "User-Agent":"Academic-Prototype-Smoke/1.0"})
+              try:
+                  with urllib.request.urlopen(req, timeout=50) as res:
+                      status, body = res.status, res.read()
+              except urllib.error.HTTPError as err:
+                  status, body = err.code, err.read()
+              assert status == expected, (path, status, body[:200])
+              return body
+          assert "Akademik İçgörü" in request("/").decode()
+          for asset in ("/app.js", "/research.js", "/academic.js", "/style.css"):
+              assert len(request(asset)) > 100
+          schema = json.loads(request("/api/schema"))
+          assert set(schema["models"]) == {"kayit", "donem1"}
+          dataset = json.loads(request("/variable-analysis.json"))
+          assert (dataset["n"], dataset["dropout"], len(dataset["features"])) == (3630, 1421, 22)
+          for feature in dataset["features"]:
+              assert sum(g["n"] for g in feature["groups"]) == 3630
+              assert sum(g["dropout"] for g in feature["groups"]) == 1421
+          print("PASS: site, statik varlıklar, 22 değişken ve veri toplamları", flush=True)
+          def check(row):
+              assert 0 <= row["risk_probability"] <= 1
+              assert row["tier"] and row["tier_label"]
+              assert 1 <= len(row["top_factors"]) <= 5
+              for f in row["top_factors"]:
+                  assert math.isfinite(f["shap"])
+          for stage, count in (("kayit",15), ("donem1",21)):
+              features = schema["models"][stage]["features"]
+              assert len(features) == count
+              # Gerçek öğrenci verisi değil, API'nin kendi örnek profili.
+              record = {k: schema["example"][k] for k in features}
+              body = json.loads(request("/api/predict", {"source":"manual","stage":stage,"record":record}))
+              assert len(body["rows"]) == 1
+              check(body["rows"][0])
+              batch = json.loads(request("/api/predict", {"source":"example","stage":stage}))
+              assert len(batch["rows"]) > 1
+              for row in batch["rows"]: check(row)
+              request("/api/predict", {"source":"manual","stage":stage,"record":{}}, expected=400)
+              print(f"PASS: {stage}, tekli ve toplu tahmin, SHAP, geçersiz girdi", flush=True)
+          PY
