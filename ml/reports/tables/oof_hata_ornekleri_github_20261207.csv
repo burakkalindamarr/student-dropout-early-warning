@@ -1,0 +1,41 @@
+asama,hata,kat,gercek,tahmin,olasilik,uzaklik,taban_log_odds,toplam_log_odds,secim,sira,degisken,shap_log_odds,yon
+kayit,FP,4,0,1,0.501716,0.001716,-0.619558,0.006865,esige_en_yakin,1,Scholarship holder,0.343548,riski_artirir
+kayit,FP,4,0,1,0.501716,0.001716,-0.619558,0.006865,esige_en_yakin,2,Age at enrollment,-0.264757,riski_azaltir
+kayit,FP,4,0,1,0.501716,0.001716,-0.619558,0.006865,esige_en_yakin,3,Course,0.263305,riski_artirir
+kayit,FP,4,0,1,0.501716,0.001716,-0.619558,0.006865,esige_en_yakin,4,Previous qualification (grade),0.146849,riski_artirir
+kayit,FP,4,0,1,0.501716,0.001716,-0.619558,0.006865,esige_en_yakin,5,Application mode,0.133024,riski_artirir
+kayit,FP,2,0,1,0.958907,0.458907,-0.618024,3.149956,en_yuksek_guvenli_hata,1,Course,2.161307,riski_artirir
+kayit,FP,2,0,1,0.958907,0.458907,-0.618024,3.149956,en_yuksek_guvenli_hata,2,Scholarship holder,-1.049288,riski_azaltir
+kayit,FP,2,0,1,0.958907,0.458907,-0.618024,3.149956,en_yuksek_guvenli_hata,3,Age at enrollment,0.699187,riski_artirir
+kayit,FP,2,0,1,0.958907,0.458907,-0.618024,3.149956,en_yuksek_guvenli_hata,4,Admission grade,0.639770,riski_artirir
+kayit,FP,2,0,1,0.958907,0.458907,-0.618024,3.149956,en_yuksek_guvenli_hata,5,Application mode,0.542908,riski_artirir
+kayit,FN,1,1,0,0.499508,0.000492,-0.614372,-0.001969,esige_en_yakin,1,Age at enrollment,0.725629,riski_artirir
+kayit,FN,1,1,0,0.499508,0.000492,-0.614372,-0.001969,esige_en_yakin,2,Application mode,0.439459,riski_artirir
+kayit,FN,1,1,0,0.499508,0.000492,-0.614372,-0.001969,esige_en_yakin,3,Scholarship holder,0.361434,riski_artirir
+kayit,FN,1,1,0,0.499508,0.000492,-0.614372,-0.001969,esige_en_yakin,4,Admission grade,-0.235746,riski_azaltir
+kayit,FN,1,1,0,0.499508,0.000492,-0.614372,-0.001969,esige_en_yakin,5,Course,-0.231362,riski_azaltir
+kayit,FN,3,1,0,0.016838,0.483162,-0.610604,-4.067119,en_yuksek_guvenli_hata,1,Scholarship holder,-0.916208,riski_azaltir
+kayit,FN,3,1,0,0.016838,0.483162,-0.610604,-4.067119,en_yuksek_guvenli_hata,2,Course,-0.865852,riski_azaltir
+kayit,FN,3,1,0,0.016838,0.483162,-0.610604,-4.067119,en_yuksek_guvenli_hata,3,Previous qualification (grade),-0.379245,riski_azaltir
+kayit,FN,3,1,0,0.016838,0.483162,-0.610604,-4.067119,en_yuksek_guvenli_hata,4,Age at enrollment,-0.370307,riski_azaltir
+kayit,FN,3,1,0,0.016838,0.483162,-0.610604,-4.067119,en_yuksek_guvenli_hata,5,Mother's occupation,-0.262172,riski_azaltir
+donem1,FP,3,0,1,0.501175,0.001175,-0.462157,0.004700,esige_en_yakin,1,Curricular units 1st sem (approved),2.221000,riski_artirir
+donem1,FP,3,0,1,0.501175,0.001175,-0.462157,0.004700,esige_en_yakin,2,Curricular units 1st sem (enrolled),-1.403455,riski_azaltir
+donem1,FP,3,0,1,0.501175,0.001175,-0.462157,0.004700,esige_en_yakin,3,Curricular units 1st sem (grade),0.656862,riski_artirir
+donem1,FP,3,0,1,0.501175,0.001175,-0.462157,0.004700,esige_en_yakin,4,Age at enrollment,-0.461839,riski_azaltir
+donem1,FP,3,0,1,0.501175,0.001175,-0.462157,0.004700,esige_en_yakin,5,Admission grade,-0.404531,riski_azaltir
+donem1,FP,5,0,1,0.988831,0.488831,-0.410891,4.483410,en_yuksek_guvenli_hata,1,Curricular units 1st sem (approved),3.462165,riski_artirir
+donem1,FP,5,0,1,0.988831,0.488831,-0.410891,4.483410,en_yuksek_guvenli_hata,2,Curricular units 1st sem (grade),-1.083610,riski_azaltir
+donem1,FP,5,0,1,0.988831,0.488831,-0.410891,4.483410,en_yuksek_guvenli_hata,3,Age at enrollment,0.776348,riski_artirir
+donem1,FP,5,0,1,0.988831,0.488831,-0.410891,4.483410,en_yuksek_guvenli_hata,4,Curricular units 1st sem (enrolled),0.453004,riski_artirir
+donem1,FP,5,0,1,0.988831,0.488831,-0.410891,4.483410,en_yuksek_guvenli_hata,5,Course,0.420547,riski_artirir
+donem1,FN,3,1,0,0.499993,0.000007,-0.462157,-0.000029,esige_en_yakin,1,Scholarship holder,-0.917202,riski_azaltir
+donem1,FN,3,1,0,0.499993,0.000007,-0.462157,-0.000029,esige_en_yakin,2,Curricular units 1st sem (approved),0.703701,riski_artirir
+donem1,FN,3,1,0,0.499993,0.000007,-0.462157,-0.000029,esige_en_yakin,3,Age at enrollment,0.658955,riski_artirir
+donem1,FN,3,1,0,0.499993,0.000007,-0.462157,-0.000029,esige_en_yakin,4,Curricular units 1st sem (grade),0.489469,riski_artirir
+donem1,FN,3,1,0,0.499993,0.000007,-0.462157,-0.000029,esige_en_yakin,5,Course,-0.164264,riski_azaltir
+donem1,FN,1,1,0,0.014552,0.485448,-0.481107,-4.215336,en_yuksek_guvenli_hata,1,Curricular units 1st sem (approved),-1.582335,riski_azaltir
+donem1,FN,1,1,0,0.014552,0.485448,-0.481107,-4.215336,en_yuksek_guvenli_hata,2,Curricular units 1st sem (grade),-1.060229,riski_azaltir
+donem1,FN,1,1,0,0.014552,0.485448,-0.481107,-4.215336,en_yuksek_guvenli_hata,3,Course,-0.389269,riski_azaltir
+donem1,FN,1,1,0,0.014552,0.485448,-0.481107,-4.215336,en_yuksek_guvenli_hata,4,Age at enrollment,-0.373794,riski_azaltir
+donem1,FN,1,1,0,0.014552,0.485448,-0.481107,-4.215336,en_yuksek_guvenli_hata,5,Application mode,-0.353936,riski_azaltir

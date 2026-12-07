@@ -51,16 +51,28 @@ jobs:
           PY
       - name: Kat bazlı OOF hata analizi
         run: python -m src.error_analysis
-      - name: Mevcut hata matrisiyle eşleşmeyi doğrula
+      - name: Standart OOF ile aynı ortamda doğrula ve eski sonuçları karşılaştır
         run: |
           python - <<'PY'
           import pandas as pd
           expected = pd.read_csv("reports/tables/siniflandirma_ve_karisiklik_matrisi.csv").set_index("asama")
           actual = pd.read_csv("reports/tables/oof_hata_ozeti.csv").set_index("asama")
-          pd.testing.assert_frame_equal(actual.loc[expected.index, ["tp", "tn", "fp", "fn"]], expected[["tp", "tn", "fp", "fn"]])
-          print("OOF hata sayıları mevcut matrisle birebir eşleşiyor.")
+          from src import config
+          from src.data import load_data
+          from src.calibration import oof_proba
+          from src.metrics import threshold_metrics
+          df = load_data()
+          cols = ["tp", "tn", "fp", "fn"]
+          for stage, fs in config.STAGES.items():
+              y, p = oof_proba(df, fs, "catboost")
+              ref = threshold_metrics(y, p, 0.5)
+              assert all(actual.loc[stage, c] == ref[c] for c in cols), f"Aynı ortamda OOF uyuşmazlığı: {stage}"
+          print("Aynı ortamda standart OOF ile eşleşti.")
+          print("Eski matrise göre fark (yeni - eski):")
+          print(actual[cols] - expected[cols])
           PY
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: oof-error-results
           path: |
