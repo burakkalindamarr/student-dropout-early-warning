@@ -54,6 +54,6 @@ Ham veri depoya eklenmemiştir. UCI sayfasından indirilir (CC BY 4.0): https://
 
 ## Lisans ve atıf
 
-- Kod lisansı: *(ekip kararı ile eklenecek)*
+- Kod lisansı: [MIT License](LICENSE)
 - Veri: Realinho, V., Vieira Martins, M., Machado, J., & Baptista, L. (2021). *Predict Students' Dropout and Academic Success*. UCI Machine Learning Repository. https://doi.org/10.24432/C5MC89
 - Makale: Realinho, V., Machado, J., Baptista, L., & Martins, M. V. (2022). Predicting Student Dropout and Academic Success. *Data*, 7(11), 146. https://doi.org/10.3390/data7110146

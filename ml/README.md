@@ -155,7 +155,7 @@ Tek bir Portekiz kurumunun verisi; etiket nedeni ayırt etmiyor; hâlâ okuyan �
 
 - Veri: Realinho, V., Vieira Martins, M., Machado, J., & Baptista, L. (2021). *Predict Students' Dropout and Academic Success* [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5MC89 (CC BY 4.0)
 - Makale: Realinho, V., Machado, J., Baptista, L., & Martins, M. V. (2022). Predicting Student Dropout and Academic Success. *Data*, 7(11), 146. https://doi.org/10.3390/data7110146
-- Kod lisansı: *(ekip kararı ile eklenecek)*
+- Kod lisansı: [MIT License](../LICENSE)
 
 ## Ekip
 
