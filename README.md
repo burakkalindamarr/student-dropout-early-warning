@@ -44,7 +44,7 @@ Başlangıç için gerekenler:
 
 1. `ml/README.md` içindeki ortam kurulumu (`pip install -r ml/requirements.txt`).
 2. Eğitilmiş modeller depoda hazırdır (`ml/models/`), yeniden eğitmek gerekmez. Modellerin eğitildiği kütüphane sürümleri `ml/requirements.txt` ile aynı olmalıdır.
-3. Girdi alanları `ml/models/donem1.json` ve `ml/models/kayit.json` dosyalarındaki `features` listesindedir. `Course`, `Application mode` gibi alanlar sayısal **kodlardır**; açılır liste etiketleri için kod–ad tablosu veri setinin yayımlandığı makalenin ekindedir (bkz. `ml/README.md`).
+3. Girdi alanları `ml/models/donem1.json` ve `ml/models/kayit.json` dosyalarındaki `features` listesindedir. `Course`, `Application mode` gibi alanlar sayısal **kodlardır**; açılır listelerde [`ml/docs/kategori_sozlugu.json`](ml/docs/kategori_sozlugu.json) dosyasındaki Türkçe etiketleri gösterin ve modele sayısal kodları gönderin. Kullanım ayrıntıları için [`ml/README.md`](ml/README.md).
 
 > **Paket adı çakışması:** ML paketi `src` adını kullanır. Web tarafında da `src` adlı bir Python paketi varsa çakışma olur; böyle bir durumda ML paketinin adı değiştirilir. Sorunu fark eden kişi diğerine haber versin.
 
