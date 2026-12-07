@@ -54,6 +54,8 @@ liste = predict_batch(dataframe, stage="donem1")          # birden çok öğrenc
 
 **Girdi:** `models/<aşama>.json` dosyasındaki `features` listesindeki tüm alanları içeren bir sözlük. İmkânsız değerler (negatif yaş, 0/1 dışı burs, 0–200 dışı giriş notu, geçilen ders > kayıtlı ders, tam sayı olmayan kategorik kod vb.), eksik ve sayısal olmayan değerler `ValueError` ile reddedilir. Eğitimde görülmemiş kategori kodları ve eğitim aralığı dışındaki değerler **reddedilmez**, çıktıdaki `flags` listesinde uyarı olarak döner. Kategorik kodlar `171` ya da `171.0` olarak gelse de aynı işlenir.
 
+**Kategori sözlüğü testi:** `ml/` klasöründen `python -m pytest -q tests/test_kategori_sozlugu.py` komutuyla iki modelin kategori uyumu denetlenir. Bu test ham veri veya eğitilmiş `.joblib` dosyası gerektirmez; yalnızca model JSON üst bilgilerini ve kategori sözlüğünü kullanır.
+
 **Hazır örnekler:** `examples/ornek_ogrenci.json` (tek öğrenci) ve `examples/ornek_ogrenciler.csv` (7 öğrenci, her kademeden örnek) modeli denemek için kullanılabilir. Bunlar herkese açık UCI veri setinden alınmıştır.
 
 **Çıktı** (JSON'a doğrudan çevrilebilir):
@@ -94,7 +96,7 @@ Arayüz için notlar:
 - **Risk kademeleri** (`config.py`): olasılık ≥ 0,5 *Yüksek risk*, 0,3–0,5 *İzlenecek*, altı *Düşük risk*. Eşikler bir **politika** kararıdır, kurum kapasitesine göre `config.py` içinden değiştirilebilir (sonra `python -m src.train` ile modeller yeniden kaydedilmelidir).
 - **`group_effects` değerini öne çıkarın.** `top_factors` içindeki tek tek değişken katkıları ilişkili değişkenlerde birbirini götürebilir (ör. "kayıtlı ders sayısı riski azaltıyor" ifadesi tek başına yanıltıcı olur). Grup düzeyindeki cümle (örn. "1. dönem akademik performansı riski belirgin artırıyor") daha güvenilirdir.
 - **`flags` uyarılarını gösterin.** 1. dönemde hiç değerlendirmesi olmayan öğrenciler için model güvenilir ayrım yapamayabilir.
-- **Kodlanmış alanlar.** `Course`, `Application mode`, `Previous qualification`, anne/baba öğrenim ve meslek gibi alanlar **sayısal kodlardır**. Açılır liste etiketleri için kod–ad eşleştirme tablosu veri setinin yayımlandığı makalenin ekinde (Appendix A) ve UCI sayfasında bulunur: Realinho ve ark. (2022), *Data* 7(11), 146.
+- **Kodlanmış alanlar.** [`docs/kategori_sozlugu.json`](docs/kategori_sozlugu.json), iki modelin ortak 11 kodlanmış alanı için eğitimde görülen 198 Türkçe seçeneği içerir. Açılır menülerde `fields[alan].options` listesindeki `label` değerini gösterin, modele özgün İngilizce alan adını ve sayısal `value` değerini gönderin. Örneğin bölüm alanında `Course: 171` gönderilir; Türkçe bölüm adı gönderilmez. Portekiz eğitim sistemine özgü etiketler Türkiye'deki eğitim kategorileriyle denklik ifade etmez. Kaynak ve çeviri notları sözlük dosyasındadır.
 - **Cinsiyet, uyruk, uluslararası öğrenci ve özel eğitim ihtiyacı** bilgileri modele **girmez**; arayüzün bu bilgileri istemesi gerekmez.
 
 ### Güvenlik notu
@@ -114,7 +116,9 @@ ml/
 ├── reports/
 │   ├── figures/         # kalibrasyon, SHAP grafikleri
 │   └── tables/          # python -m src.report çıktıları (CSV)
-├── docs/MODEL_KARTI.md  # model kartı: kullanım amacı, sonuçlar, sınırlılıklar
+├── docs/
+│   ├── MODEL_KARTI.md    # model kartı: kullanım amacı, sonuçlar, sınırlılıklar
+│   └── kategori_sozlugu.json  # Türkçe etiketler ve geçerli kategori kodları
 ├── src/
 │   ├── config.py        # eşikler, aşama adları, Türkçe etiketler
 │   ├── data.py          # veri yükleme, hedef tanımı, değişken kümeleri
