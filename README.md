@@ -1,5 +1,9 @@
 # Üniversite Öğrencilerinde Okul Bırakma Riskinin Erken Tahmini
 
+**Canlı araştırma uygulaması:** [Akademik İçgörü](https://akademik-icgoru.vercel.app/)
+
+Uygulama iki CatBoost modelinin tahminlerini, öğrenci bazında SHAP katkılarını, model performansını ve etkileşimli veri seti analizini sunar. Yalnızca araştırma ve sentetik örneklerle kullanım içindir; gerçek öğrenci verisi yüklemeyin.
+
 Bu depo, **TÜBİTAK 2209-A** başvurusu için hazırlanan erken uyarı projesinin kodunu içerir. Sistem, bir öğrencinin okulu bırakma olasılığını **dönem başında** (kayıt bilgileriyle) ve **1. dönem sonunda** (kayıt bilgileri ve 1. dönem akademik göstergeleriyle) tahmin eder; akademik danışmanların destek sunabileceği öğrencileri, riski neyin artırdığını açıklayarak listeler.
 
 > **Önemli:** Bu sistem bir **karar destek aracıdır**. Öğrenciye ilişkin otomatik karar vermek ya da yaptırım uygulamak için tasarlanmamıştır. Ayrıntılar [`ml/docs/MODEL_KARTI.md`](ml/docs/MODEL_KARTI.md) dosyasındadır.
