@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Akademik İçgörü · Araştırma prototipi</title>
+    <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="/research.css"><link rel="stylesheet" href="/academic.css"></head>
+  <body>
+    <aside>
+      <div class="brand">Akademik İçgörü</div>
+      <small>AKADEMİK ARAŞTIRMA</small>
+      <nav id="nav"></nav>
+      <footer>Bitirme projesi · v2.7</footer>
+    </aside>
+    <main>
+      <div class="top">
+        <span class="muted"
+          >Platform / <span id="crumb">Genel Bakış</span></span
+        >
+        <div>
+          <button id="theme" aria-label="Temayı değiştir">◐ Tema</button>
+        </div>
+      </div>
+      <div class="section">
+        <div class="eyebrow">AKADEMİK ANALİTİK · CATBOOST</div>
+        <h1 id="title">Genel Bakış</h1>
+        <p class="muted" id="subtitle"></p>
+      </div>
+      <div class="banner" id="banner" role="status" hidden></div>
+      <div class="toolbar analysis-tools">
+        <div>
+          <label for="stage"><strong>Tahmin aşaması</strong></label>
+          <select id="stage">
+            <option value="kayit">Dönem başı · 15 değişken</option>
+            <option value="donem1" selected>1. dönem sonu · 21 değişken</option>
+          </select>
+        </div>
+        <div>
+          <button id="example">Örnek veriyle analiz</button>
+          <button id="upload">CSV yükle</button>
+          <button id="template">CSV şablonu</button
+          ><input
+            id="file"
+            type="file"
+            accept=".csv,text/csv"
+            aria-label="CSV dosyası"
+            hidden
+          />
+        </div>
+      </div>
+      <p class="note" id="privacy" hidden>
+        Yalnızca sentetik veri kullanın. Gerçek öğrenci verisi girmeyin veya
+        yüklemeyin.
+      </p>
+      <p class="error" id="error" role="alert"></p>
+      <div id="content"></div>
+      <p class="note section">
+        UCI Predict Students' Dropout and Academic Success · SHAP nedensellik
+        göstermez.
+      </p>
+    </main>
+    <script defer src="/app.js"></script>
+  <script defer src="/research.js"></script><script defer src="/academic.js"></script></body>
+</html>

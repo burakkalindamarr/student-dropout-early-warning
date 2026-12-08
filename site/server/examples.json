@@ -1,0 +1,21 @@
+{
+  "_not": "Sentetik örnek profiller. Örnek 1 ve Örnek 2 canlı sitedeki çıktıların birebir aynısını üretir. Örnek 3 ve Örnek 4'ün girdileri canlı sitenin sunucusunda duruyor ve dışarıdan okunamıyor; buradakiler yaklaşık değerlerdir (1. dönem sonunda canlı sitede %85 ve %8,6, burada %84,3 ve %7,8; dönem başında canlı sitede %77,5 ve %6, burada %66,5 ve %8,1). Ekipten gerçek kayıtlar gelince bu iki satırı değiştirin. \"stages\" satırın hangi aşamanın örnek listesinde yer aldığını söyler; kimlikler (Örnek 1, 2, ...) her aşamada sıraya göre verilir. İkinci satır kayıt aşamasında birinci satırla aynı olduğundan canlı sitede olduğu gibi yalnızca 1. dönem listesinde yer alır.",
+  "rows": [
+    {
+      "stages": ["kayit", "donem1"],
+      "record": {"Marital status": 1, "Application mode": 1, "Application order": 1, "Course": 171, "Daytime/evening attendance": 1, "Previous qualification": 1, "Previous qualification (grade)": 142.4, "Mother's qualification": 1, "Father's qualification": 1, "Mother's occupation": 5, "Father's occupation": 7, "Admission grade": 151.7, "Displaced": 0, "Scholarship holder": 1, "Age at enrollment": 19, "Curricular units 1st sem (credited)": 0, "Curricular units 1st sem (enrolled)": 6, "Curricular units 1st sem (evaluations)": 8, "Curricular units 1st sem (approved)": 6, "Curricular units 1st sem (grade)": 15.25, "Curricular units 1st sem (without evaluations)": 0}
+    },
+    {
+      "stages": ["donem1"],
+      "record": {"Marital status": 1, "Application mode": 1, "Application order": 1, "Course": 171, "Daytime/evening attendance": 1, "Previous qualification": 1, "Previous qualification (grade)": 142.4, "Mother's qualification": 1, "Father's qualification": 1, "Mother's occupation": 5, "Father's occupation": 7, "Admission grade": 151.7, "Displaced": 0, "Scholarship holder": 1, "Age at enrollment": 19, "Curricular units 1st sem (credited)": 0, "Curricular units 1st sem (enrolled)": 6, "Curricular units 1st sem (evaluations)": 8, "Curricular units 1st sem (approved)": 0, "Curricular units 1st sem (grade)": 0.0, "Curricular units 1st sem (without evaluations)": 0}
+    },
+    {
+      "stages": ["kayit", "donem1"],
+      "record": {"Marital status": 1, "Application mode": 39, "Application order": 1, "Course": 9254, "Daytime/evening attendance": 1, "Previous qualification": 1, "Previous qualification (grade)": 142.4, "Mother's qualification": 1, "Father's qualification": 1, "Mother's occupation": 5, "Father's occupation": 7, "Admission grade": 151.7, "Displaced": 0, "Scholarship holder": 0, "Age at enrollment": 27, "Curricular units 1st sem (credited)": 0, "Curricular units 1st sem (enrolled)": 5, "Curricular units 1st sem (evaluations)": 8, "Curricular units 1st sem (approved)": 3, "Curricular units 1st sem (grade)": 15.25, "Curricular units 1st sem (without evaluations)": 0}
+    },
+    {
+      "stages": ["kayit", "donem1"],
+      "record": {"Marital status": 1, "Application mode": 1, "Application order": 1, "Course": 9085, "Daytime/evening attendance": 1, "Previous qualification": 1, "Previous qualification (grade)": 142.4, "Mother's qualification": 38, "Father's qualification": 1, "Mother's occupation": 5, "Father's occupation": 7, "Admission grade": 162.1, "Displaced": 0, "Scholarship holder": 1, "Age at enrollment": 20, "Curricular units 1st sem (credited)": 0, "Curricular units 1st sem (enrolled)": 6, "Curricular units 1st sem (evaluations)": 8, "Curricular units 1st sem (approved)": 5, "Curricular units 1st sem (grade)": 13.9, "Curricular units 1st sem (without evaluations)": 0}
+    }
+  ]
+}
