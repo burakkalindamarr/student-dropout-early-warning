@@ -8,5 +8,4 @@ catboost_info/
 data/raw/*
 !data/raw/.gitkeep
 data/processed/*
-!data/processed/.gitkeep
 01_veri_kontrol.ipynb

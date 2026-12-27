@@ -12,7 +12,7 @@ HASSAS_CIKARILAN = ["Gender", "Nationality", "International", "Educational speci
 @pytest.fixture(scope="module")
 def df():
     if not Path(RAW_PATH).exists():
-        pytest.skip("Ham veri yok: README'deki 'Veri' bölümüne bakın")
+        pytest.skip("Ham veri yok: README'deki 'Ham veri ve rapor üretimi' bölümüne bakın")
     return load_data()
 
 
@@ -22,15 +22,22 @@ def test_hedef_ikili_ve_enrolled_yok(df):
     assert len(df) == 3630
 
 
-@pytest.mark.parametrize("ad", ["kayit_ve_1donem", "final_kayit", "final"])
+@pytest.mark.parametrize("ad", list(FEATURE_SETS))
 def test_sizinti_yok(ad):
     for kolon in FEATURE_SETS[ad]:
         assert not any(y in kolon for y in YASAKLI), f"Yasaklı sütun modelde: {kolon}"
 
 
-@pytest.mark.parametrize("ad", ["final_kayit", "final"])
+@pytest.mark.parametrize("ad", list(FEATURE_SETS))
 def test_nihai_kumelerde_hassas_sutun_yok(ad):
     assert not set(HASSAS_CIKARILAN) & set(FEATURE_SETS[ad])
+
+
+@pytest.mark.parametrize("ad", ["final_kayit", "final"])
+def test_bursuz_kumede_yalniz_burs_cikar(ad):
+    beklenen = [c for c in FEATURE_SETS[ad] if c != "Scholarship holder"]
+    assert len(beklenen) == len(FEATURE_SETS[ad]) - 1
+    assert FEATURE_SETS[f"{ad}_bursuz"] == beklenen
 
 
 def test_nihai_kume_boyutlari(df):

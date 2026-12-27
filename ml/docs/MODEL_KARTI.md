@@ -1,6 +1,6 @@
 # Model Kartı — Okul Bırakma Riski Erken Tahmin Modeli (v1.0.0)
 
-Bu model kartı, üniversite bitirme projesindeki iki CatBoost modelinin yöntemini, sonuçlarını ve sınırlılıklarını açıklar. Değerlendirme çıktıları [rapor dizininde](../reports/) yer alır.
+[Teknik dokümantasyon](../README.md) · [Karşılaştırma tablosu](../reports/tables/cv_karsilastirma.csv) · [Grafikler](../reports/figures/)
 
 ## 1. Model özeti
 
@@ -45,7 +45,8 @@ Bu model kartı, üniversite bitirme projesindeki iki CatBoost modelinin yöntem
 - PR-AUC, `average_precision` (Average Precision, AP) yöntemiyle hesaplanır. Sabit olasılık veren taban çizgisinin AP değeri Dropout oranına karşılık gelir. ROC-AUC ve AP temel metriklerdir.
 - Duyarlılık, kesinlik, yanlış alarm oranı, F1, accuracy ve karışıklık matrisi **5 katlı out-of-fold (OOF)** tahminlerden gelir. Her satır, kendisini eğitimde görmeyen modelin ham Dropout olasılığıyla değerlendirilir. Ana karar eşiği **0,5** olup eşitlik pozitif sınıfa dahildir.
 - Bootstrap güven aralıkları OOF tahminleri üzerinde 1000 öğrenci yeniden örneklemesiyle hesaplanır. Bu işlem, model eğitimi ve değişken seçiminin belirsizliğini bütünüyle kapsamaz.
-- Ön deneylerde tek bir %80/%20 bölme ve ayrı iç içe çapraz doğrulama denemeleri kullanıldı. Ön deney skorları nihai tablolara dahil edilmedi. Ana karşılaştırma CatBoost, lojistik regresyon, Random Forest ve `DummyClassifier` modellerini içerir. Random Forest için 500 ağaç, `min_samples_leaf=3`, seed 42 ve kategorik girdilerde kat içi one-hot kodlama kullanılır.
+- Random Forest için 500 ağaç, `min_samples_leaf=3`, tohum 42 ve her katın içinde kategorik değişkenler için one-hot kodlama kullanıldı.
+- %80/%20 bölme ve [iç içe çapraz doğrulama denemesi](https://github.com/burakkalindamarr/student-dropout-early-warning/blob/cafba5456c47242fa6f41ea602df24d47f4c9da0/ml/src/tuning.py) ön çalışmalardı. Sonuçları aşağıdaki tablolara dahil edilmedi.
 
 ## 5. Sonuçlar
 
@@ -91,25 +92,14 @@ Bu duyarlılık analizi mevcut üç modelle sınırlıdır; Random Forest yalnı
 
 Eşik tablolarında ham OOF olasılığı eşiğe eşit veya daha yüksekse tahmin pozitiftir. Demo kademeleri üç ondalığa yuvarlanmış olasılığı kullanır. Düşük risk için `p < 0,3`, izlenecek için `0,3 ≤ p < 0,5`, yüksek risk için `p ≥ 0,5` koşulu geçerlidir. Bu yuvarlama nedeniyle eşik sınırındaki bazı örneklerin demo kademesi ile ham OOF sınıflaması farklı olabilir.
 
-**`donem1`**
+[Kayıt](../reports/tables/kayit_esik_tablosu.csv) ve [ilk dönem sonu](../reports/tables/donem1_esik_tablosu.csv) için tüm eşikler bağlantılarda yer alıyor. Aşağıdaki iki eşik demodaki risk kademelerini belirliyor.
 
-| Eşik | Duyarlılık | Kesinlik | Yanlış alarm | İşaretlenen öğrenci oranı |
-|---|---|---|---|---|
-| 0,2 | 0,887 | 0,726 | 0,215 | 0,479 |
-| 0,3 | 0,849 | 0,792 | 0,144 | 0,420 |
-| 0,4 | 0,802 | 0,835 | 0,102 | 0,376 |
-| 0,5 | 0,761 | 0,879 | 0,067 | 0,339 |
-| 0,6 | 0,725 | 0,913 | 0,044 | 0,311 |
-
-**`kayit`**
-
-| Eşik | Duyarlılık | Kesinlik | Yanlış alarm | İşaretlenen öğrenci oranı |
-|---|---|---|---|---|
-| 0,2 | 0,901 | 0,517 | 0,541 | 0,682 |
-| 0,3 | 0,828 | 0,580 | 0,386 | 0,559 |
-| 0,4 | 0,726 | 0,636 | 0,267 | 0,446 |
-| 0,5 | 0,587 | 0,683 | 0,175 | 0,336 |
-| 0,6 | 0,461 | 0,727 | 0,111 | 0,248 |
+| Aşama | Eşik | Duyarlılık | Kesinlik | Yanlış alarm oranı | İşaretlenenlerin oranı |
+|---|---:|---:|---:|---:|---:|
+| Kayıt | 0,3 | 0,828 | 0,580 | 0,386 | 0,559 |
+| Kayıt | 0,5 | 0,587 | 0,683 | 0,175 | 0,336 |
+| İlk dönem sonu | 0,3 | 0,849 | 0,792 | 0,144 | 0,420 |
+| İlk dönem sonu | 0,5 | 0,761 | 0,879 | 0,067 | 0,339 |
 
 Kesinlik ve işaretlenen örnek oranı, veri setindeki %39,1 Dropout oranıyla ilişkilidir. Kayıt modelinde 0,3 eşiği, bu örneklemde öğrencilerin yarısından fazlasını işaretler.
 
@@ -191,7 +181,7 @@ Burs değişkeni çıkarıldığında ROC-AUC farkı `kayit` modelinde 0,024, `d
 
 ### 5.9 Bireysel hata analizi (ek deney)
 
-`python -m src.error_analysis` komutu aynı 5 katlı OOF düzeninde hatalı tahminlerin TreeSHAP açıklamalarını ilgili test katının modeliyle üretir. Her aşamada yanlış pozitif ve yanlış negatiflerden eşiğe en yakın ve en yüksek güvenli örnekler seçilir; temsilî veya rastgele örneklem oldukları iddia edilmez. Sonuçlar `reports/tables/oof_hata_ozeti.csv` ve `reports/tables/oof_hata_ornekleri.csv` dosyalarına yazılır. Deney tamamlanmış, aynı GitHub Actions ortamında standart OOF hesabıyla hata matrisi eşleşmiştir. [Hata analizi ve ortam farkları](OOF_HATA_ANALIZI.md) ayrı olarak belgelenmiştir.
+`python -m src.error_analysis` her hatalı tahmini o kaydı eğitimde görmeyen modelle açıklar. [Arşivdeki ek deney](../reports/archive/) aynı ortamda yinelenen OOF hesabıyla eşleşti. İlk raporla [bazı sayılar farklı olduğu için](OOF_HATA_ANALIZI.md) ana tablolar korundu. Seçilen hatalar tüm hataları temsil etmez.
 
 ## 6. Sınırlılıklar
 

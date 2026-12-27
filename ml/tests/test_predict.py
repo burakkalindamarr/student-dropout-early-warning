@@ -3,12 +3,14 @@
 Bu testler ham veri dosyası GEREKTİRMEZ: examples/ klasöründeki örnek öğrencileri kullanır.
 """
 import json
+from math import exp
 
 import pandas as pd
 import pytest
 
 from src import config
 from src.data import FEATURE_SETS
+from src.explain import shap_table
 from src.predict import ROOT, load_model, predict_batch, predict_student, risk_ve_kademe
 
 pytestmark = pytest.mark.skipif(
@@ -49,13 +51,22 @@ def test_model_ust_bilgisi(stage):
     assert meta["thresholds"] == config.THRESHOLDS
 
 
+@pytest.mark.parametrize("stage", ["kayit", "donem1"])
+def test_shap_toplami_model_olasiligini_verir(stage, tek):
+    model, meta = load_model(stage)
+    X = pd.DataFrame([tek], columns=meta["features"])
+    contributions, base = shap_table(model, X)
+    score = base + contributions.iloc[0].sum()
+    assert 1 / (1 + exp(-score)) == pytest.approx(model.predict_proba(X)[0, 1])
+
+
 def test_sifir_shap_katkisi_notr_etiketlenir(monkeypatch, tek):
     def shap_fixture(model, X):
         values = pd.DataFrame(0.0, columns=X.columns, index=X.index)
         values.iloc[0, :3] = [0.2, -0.1, -0.0001]
-        return values
+        return values, 0.0
 
-    monkeypatch.setattr("src.predict._shap", shap_fixture)
+    monkeypatch.setattr("src.predict.shap_table", shap_fixture)
     factors = predict_student(tek, top_k=4)["top_factors"]
     assert [factor["direction"] for factor in factors] == [
         "riski artırıyor", "riski azaltıyor", "nötr katkı", "nötr katkı",

@@ -1,35 +1,42 @@
-"""Veri yükleme, temizleme ve değişken kümelerinin tanımı."""
+"""Ham veriyi okur, model girdilerini ve hedefi ayırır."""
 import pandas as pd
 
 RAW_PATH = "data/raw/data_3.csv"
-RANDOM_STATE = 42  # tekrarlanabilirlik: tüm rastgelelik bu tohuma bağlı
+RANDOM_STATE = 42
 
-# Kategorik KOD içeren sütunlar: sayı gibi görünür ama sıralama/büyüklük anlamı yoktur.
-# (Örn. Course=9500 ile 9238 arasında "uzaklık" yok.) Modelde kategorik muamele görecek.
+# Kategori kodları etiket görevi görür. Örneğin Course bölüm kodudur.
 CATEGORICAL = [
     "Marital status", "Application mode", "Course", "Previous qualification",
-    "Nationality", "Mother's qualification", "Father's qualification",
+    "Mother's qualification", "Father's qualification",
     "Mother's occupation", "Father's occupation",
 ]
 
-# İlk kayıt kümesi: 19 değişken (bursun ölçüm zamanı belirsiz, Debtor/Tuition dışarıda).
+# Kayıt modelinin 15 girdisi. Burs bilgisinin ölçüm zamanı belirsizdir.
 ENROLLMENT = [
     "Marital status", "Application mode", "Application order", "Course",
     "Daytime/evening attendance", "Previous qualification",
-    "Previous qualification (grade)", "Nationality", "Mother's qualification",
+    "Previous qualification (grade)", "Mother's qualification",
     "Father's qualification", "Mother's occupation", "Father's occupation",
-    "Admission grade", "Displaced", "Educational special needs", "Gender",
-    "Scholarship holder", "Age at enrollment", "International",
+    "Admission grade", "Displaced", "Scholarship holder", "Age at enrollment",
 ]
 
-# 1. dönem sonu bilgileri (6 gösterge). 2. dönem ve makro değişkenler bilinçli olarak YOK.
+# İlk dönem bitince altı akademik gösterge daha kullanılabilir.
 SEM1 = [
     "Curricular units 1st sem (credited)", "Curricular units 1st sem (enrolled)",
     "Curricular units 1st sem (evaluations)", "Curricular units 1st sem (approved)",
     "Curricular units 1st sem (grade)", "Curricular units 1st sem (without evaluations)",
 ]
 
-FEATURE_SETS = {"kayit": ENROLLMENT, "kayit_ve_1donem": ENROLLMENT + SEM1}
+FEATURE_SETS = {
+    "final_kayit": ENROLLMENT,
+    "final": ENROLLMENT + SEM1,
+}
+
+# Yalnızca burs bilgisinin etkisini inceleyen ek karşılaştırmada kullanılır.
+for name in ("final_kayit", "final"):
+    FEATURE_SETS[f"{name}_bursuz"] = [
+        col for col in FEATURE_SETS[name] if col != "Scholarship holder"
+    ]
 
 
 def load_data(path: str = RAW_PATH) -> pd.DataFrame:
@@ -46,12 +53,3 @@ def get_xy(df: pd.DataFrame, feature_set: str):
     """Seçilen değişken kümesi için (X, y) döndürür. Target sütunu X'e asla girmez."""
     cols = FEATURE_SETS[feature_set]
     return df[cols].copy(), df["dropout"]
-
-
-# Nihai kümeler: veri incelemesinden sonra yapılan dört çıkarım.
-#  - neredeyse sabit sütunlar (%95+ tek değer): Educational special needs, International, Nationality
-#  - hassas değişken, ön ablasyonda sınırlı performans farkı: Gender
-#  Ebeveyn öğrenim/meslek sütunları bilinçli olarak KALIR: kayıt öncesi bilgi az, kayıt modeline küçük katkı veriyor.
-DROPPED_FINAL = ["Educational special needs", "International", "Nationality", "Gender"]
-FEATURE_SETS["final_kayit"] = [c for c in ENROLLMENT if c not in DROPPED_FINAL]                  # dönem başı modeli
-FEATURE_SETS["final"] = [c for c in FEATURE_SETS["kayit_ve_1donem"] if c not in DROPPED_FINAL]   # 1. dönem sonu modeli

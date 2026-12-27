@@ -13,7 +13,7 @@ import joblib
 import sklearn
 
 from src import config
-from src.data import CATEGORICAL, RAW_PATH, FEATURE_SETS, get_xy, load_data
+from src.data import CATEGORICAL, RAW_PATH, get_xy, load_data
 from src.models import build_model
 
 

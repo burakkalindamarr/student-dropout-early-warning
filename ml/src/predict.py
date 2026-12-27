@@ -11,10 +11,10 @@ from pathlib import Path
 import joblib
 import numpy as np
 import pandas as pd
-from catboost import Pool
 
 from src import config
 from src.data import SEM1
+from src.explain import shap_table
 
 ROOT = Path(__file__).resolve().parents[1]          # proje kökü (çağıran kodun çalışma klasöründen bağımsız)
 EVAL_COL = "Curricular units 1st sem (evaluations)"
@@ -109,14 +109,6 @@ def _validate(df: pd.DataFrame, meta: dict):
     return X, uyarilar
 
 
-def _shap(model, X: pd.DataFrame):
-    """Her öğrenci x değişken için SHAP katkıları (log-odds, pozitif = riski artırır)."""
-    Xt = model[:-1].transform(X)
-    cat = [c for c in Xt.columns if c in model.named_steps["clf"].cat_features]
-    sv = model.named_steps["clf"].model_.get_feature_importance(Pool(Xt, cat_features=list(cat)), type="ShapValues")
-    return pd.DataFrame(sv[:, :-1], columns=Xt.columns, index=X.index)
-
-
 def shap_direction(value: float) -> str:
     """Gösterilen SHAP katkısının yönü."""
     if value > 0:
@@ -131,14 +123,14 @@ def predict_batch(df: pd.DataFrame, stage: str = "donem1", top_k: int = 5) -> li
     model, meta = load_model(stage)
     X, uyarilar = _validate(df, meta)
     proba = model.predict_proba(X)[:, 1]
-    shap = _shap(model, X)
+    shap, _ = shap_table(model, X)
     sem1_cols = [c for c in SEM1 if c in shap.columns]
 
     sonuclar = []
     for i, p in enumerate(proba):
         row_shap = shap.iloc[i]
-        top = row_shap.reindex(row_shap.abs().sort_values(ascending=False).index).head(top_k)
-        top = top.map(lambda value: round(float(value), 3))
+        order = row_shap.abs().sort_values(ascending=False).head(top_k).index
+        top = row_shap.loc[order].map(lambda value: round(float(value), 3))
         risk, tier = risk_ve_kademe(p, meta["thresholds"])
         flags = list(uyarilar[i])
         if stage == "donem1" and X.iloc[i][EVAL_COL] == 0:

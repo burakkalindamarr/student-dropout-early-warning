@@ -1,5 +1,5 @@
 {
-  "_not": "Sentetik örnek profiller. Örnek 1 ve Örnek 2 canlı sitedeki çıktıların birebir aynısını üretir. Örnek 3 ve Örnek 4'ün girdileri canlı sitenin sunucusunda duruyor ve dışarıdan okunamıyor; buradakiler yaklaşık değerlerdir (1. dönem sonunda canlı sitede %85 ve %8,6, burada %84,3 ve %7,8; dönem başında canlı sitede %77,5 ve %6, burada %66,5 ve %8,1). Ekipten gerçek kayıtlar gelince bu iki satırı değiştirin. \"stages\" satırın hangi aşamanın örnek listesinde yer aldığını söyler; kimlikler (Örnek 1, 2, ...) her aşamada sıraya göre verilir. İkinci satır kayıt aşamasında birinci satırla aynı olduğundan canlı sitede olduğu gibi yalnızca 1. dönem listesinde yer alır.",
+  "_not": "Yalnızca sentetik profiller kullanın. Üçüncü ve dördüncü profiller yaklaşık örneklerdir. Canlı demodaki puanlar farklı olabilir. stages, profilin hangi aşamalarda listelendiğini belirtir. İlk iki profilin kayıt bilgileri aynı olduğu için ikincisi yalnızca dönem sonunda listelenir.",
   "rows": [
     {
       "stages": ["kayit", "donem1"],

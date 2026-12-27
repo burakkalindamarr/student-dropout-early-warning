@@ -10,7 +10,7 @@ from matplotlib import pyplot as plt
 
 from src import config
 from src.calibration import oof_proba, plot_calibration
-from src.data import FEATURE_SETS, get_xy, load_data
+from src.data import get_xy, load_data
 from src.evaluate import compare
 from src.explain import plot_global, shap_table
 from src.fairness import subgroup_report
@@ -81,8 +81,6 @@ def main():
     plt.close(plot_calibration(calibration_results, path=FIGURES / "kalibrasyon_final.png"))
 
     # 4) Duyarlılık analizi: burs değişkeni çıkarılırsa (ölçüm zamanı belirsiz olduğu için)
-    FEATURE_SETS["final_kayit_bursuz"] = [c for c in FEATURE_SETS["final_kayit"] if c != "Scholarship holder"]
-    FEATURE_SETS["final_bursuz"] = [c for c in FEATURE_SETS["final"] if c != "Scholarship holder"]
     bursuz = compare(df, ["final_kayit_bursuz", "final_bursuz"], ["catboost"])
     burs = pd.concat([cv[cv["model"] == "catboost"], bursuz]).set_index("kume").loc[
         ["final_kayit", "final_kayit_bursuz", "final", "final_bursuz"]
